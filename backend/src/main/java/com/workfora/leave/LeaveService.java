@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -139,17 +140,55 @@ public class LeaveService {
     @Transactional(readOnly = true)
     public Page<HolidayResponse> listHolidays(Pageable pageable) {
         return holidayRepository.findByOrganizationId(SecurityUtils.requireOrganizationId(), pageable)
-                .map(h -> new HolidayResponse(h.getId(), h.getName(), h.getHolidayDate()));
+                .map(this::toHoliday);
     }
 
     @Transactional
     public HolidayResponse createHoliday(HolidayRequest request) {
+        UUID organizationId = SecurityUtils.requireOrganizationId();
+        if (holidayRepository.existsByOrganizationIdAndHolidayDate(organizationId, request.holidayDate())) {
+            throw new BusinessException("A holiday already exists on that date", HttpStatus.CONFLICT);
+        }
         Holiday holiday = new Holiday();
-        holiday.setOrganizationId(SecurityUtils.requireOrganizationId());
-        holiday.setName(request.name());
+        holiday.setOrganizationId(organizationId);
+        holiday.setName(request.name().trim());
         holiday.setHolidayDate(request.holidayDate());
-        Holiday saved = holidayRepository.save(holiday);
-        return new HolidayResponse(saved.getId(), saved.getName(), saved.getHolidayDate());
+        holiday.setDescription(normalizeDescription(request.description()));
+        return toHoliday(holidayRepository.save(holiday));
+    }
+
+    @Transactional
+    public HolidayResponse updateHoliday(UUID id, HolidayRequest request) {
+        UUID organizationId = SecurityUtils.requireOrganizationId();
+        Holiday holiday = holidayRepository.findByIdAndOrganizationId(id, organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Holiday not found"));
+        if (holidayRepository.existsByOrganizationIdAndHolidayDateAndIdNot(organizationId, request.holidayDate(), id)) {
+            throw new BusinessException("A holiday already exists on that date", HttpStatus.CONFLICT);
+        }
+        holiday.setName(request.name().trim());
+        holiday.setHolidayDate(request.holidayDate());
+        holiday.setDescription(normalizeDescription(request.description()));
+        return toHoliday(holidayRepository.save(holiday));
+    }
+
+    @Transactional
+    public void deleteHoliday(UUID id) {
+        UUID organizationId = SecurityUtils.requireOrganizationId();
+        Holiday holiday = holidayRepository.findByIdAndOrganizationId(id, organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Holiday not found"));
+        holidayRepository.delete(holiday);
+    }
+
+    private String normalizeDescription(String description) {
+        if (description == null) {
+            return null;
+        }
+        String trimmed = description.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private HolidayResponse toHoliday(Holiday holiday) {
+        return new HolidayResponse(holiday.getId(), holiday.getName(), holiday.getHolidayDate(), holiday.getDescription());
     }
 
     private LeaveRequestResponse toRequest(LeaveRequest r) {

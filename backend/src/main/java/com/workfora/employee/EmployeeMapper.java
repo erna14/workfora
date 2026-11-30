@@ -18,7 +18,8 @@ public final class EmployeeMapper {
     public static EmployeeListItemResponse toListItem(Employee e) {
         return new EmployeeListItemResponse(
                 e.getId(), e.getEmployeeNumber(), e.getFirstName(), e.getLastName(), e.getWorkEmail(),
-                e.getStatus(), e.getJobTitle(), e.getDepartmentId(), e.getManagerId(), e.getHireDate()
+                e.getStatus(), e.getJobTitle(), e.getDepartmentId(), e.getPositionId(), e.getTeamId(),
+                e.getManagerId(), e.getHireDate()
         );
     }
 

@@ -12,7 +12,7 @@ export function PageHeader({ title, description, actions, breadcrumbs }: PageHea
   return (
     <Stack gap="xs" mb="lg">
       {breadcrumbs}
-      <Group justify="space-between" align="flex-start" wrap="wrap">
+      <Group justify="space-between" align="center" wrap="wrap" >
         <Stack gap={4}>
           <Title order={2}>
             {title}

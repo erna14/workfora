@@ -15,6 +15,10 @@ public final class LeaveDtos {
     public record LeaveRequestResponse(UUID id, UUID employeeId, UUID leaveTypeId, LocalDate startDate, LocalDate endDate, BigDecimal days, String status, String reason, UUID reviewedBy, Instant reviewedAt, String reviewNotes) {}
     public record LeaveRequestCreate(UUID leaveTypeId, @NotNull LocalDate startDate, @NotNull LocalDate endDate, String reason) {}
     public record LeaveReviewRequest(String reviewNotes) {}
-    public record HolidayRequest(@NotBlank String name, @NotNull LocalDate holidayDate) {}
-    public record HolidayResponse(UUID id, String name, LocalDate holidayDate) {}
+    public record HolidayRequest(
+            @NotBlank String name,
+            @NotNull LocalDate holidayDate,
+            String description
+    ) {}
+    public record HolidayResponse(UUID id, String name, LocalDate holidayDate, String description) {}
 }

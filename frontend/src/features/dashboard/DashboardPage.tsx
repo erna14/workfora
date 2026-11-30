@@ -23,6 +23,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { QueryState } from '../../components/ui/QueryState'
 import { useAuth } from '../../app/providers/AuthProvider'
+import { canSeeNavItem, ORGANIZATION_ATTENDANCE_ROLES } from '../../app/layouts/navConfig'
 import { AttendanceWidget } from '../attendance/AttendanceWidget'
 import { formatDate } from '../../utils/format'
 import { useDashboardSummaryQuery } from './hooks'
@@ -64,10 +65,15 @@ function PanelTitle({ icon, children }: { icon: ReactNode; children: ReactNode }
 }
 
 export default function DashboardPage() {
-  const { user, hasRole } = useAuth()
+  const { user, hasRole, hasPermission } = useAuth()
   const query = useDashboardSummaryQuery()
   const data = query.data
   const isManager = hasRole('DEPT_MANAGER', 'HR_ADMIN', 'HR_OFFICER', 'SUPER_ADMIN')
+  const canViewOrgAttendance = canSeeNavItem(
+    { permissions: ['attendance:read'], roles: [...ORGANIZATION_ATTENDANCE_ROLES] },
+    hasPermission,
+    hasRole,
+  )
   const colorScheme = useComputedColorScheme('light')
   const chartColor = colorScheme === 'dark' ? 'brand.4' : 'brand.6'
 
@@ -193,9 +199,11 @@ export default function DashboardPage() {
                     <PanelTitle icon={<Clock3 size={16} strokeWidth={1.9} />}>
                       Attendance today
                     </PanelTitle>
-                    <Link to="/attendance" className={classes.panelAction}>
-                      View records
-                    </Link>
+                    {canViewOrgAttendance ? (
+                      <Link to="/attendance-organization" className={classes.panelAction}>
+                        View records
+                      </Link>
+                    ) : null}
                   </div>
                   <div className={classes.panelBody}>
                     <div className={classes.attendanceRow}>
@@ -293,20 +301,22 @@ export default function DashboardPage() {
                             {formatMetric(data.pendingLeaveRequests)}
                           </span>
                         </Link>
-                        <Link to="/recruitment" className={classes.attentionItem}>
-                          <div className={classes.attentionLeft}>
-                            <span className={classes.iconWell} aria-hidden>
-                              <BriefcaseBusiness size={15} strokeWidth={2} />
-                            </span>
-                            <div>
-                              <p className={classes.attentionLabel}>Open positions</p>
-                              <p className={classes.attentionDesc}>Active job postings</p>
+                        {hasPermission('recruitment:read') ? (
+                          <Link to="/recruitment" className={classes.attentionItem}>
+                            <div className={classes.attentionLeft}>
+                              <span className={classes.iconWell} aria-hidden>
+                                <BriefcaseBusiness size={15} strokeWidth={2} />
+                              </span>
+                              <div>
+                                <p className={classes.attentionLabel}>Open positions</p>
+                                <p className={classes.attentionDesc}>Active job postings</p>
+                              </div>
                             </div>
-                          </div>
-                          <span className={classes.attentionValue}>
-                            {formatMetric(data.openJobPostings)}
-                          </span>
-                        </Link>
+                            <span className={classes.attentionValue}>
+                              {formatMetric(data.openJobPostings)}
+                            </span>
+                          </Link>
+                        ) : null}
                         <Link to="/notifications" className={classes.attentionItem}>
                           <div className={classes.attentionLeft}>
                             <span className={classes.iconWell} aria-hidden>
@@ -375,7 +385,7 @@ export default function DashboardPage() {
                               <Clock3 size={15} strokeWidth={2} />
                             </span>
                             <div>
-                              <p className={classes.attentionLabel}>Attendance</p>
+                              <p className={classes.attentionLabel}>My attendance</p>
                               <p className={classes.attentionDesc}>Check-in and history</p>
                             </div>
                           </div>

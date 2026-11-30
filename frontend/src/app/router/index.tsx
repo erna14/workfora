@@ -4,6 +4,7 @@ import { Center, Loader } from '@mantine/core'
 import { AppShellLayout } from '../layouts/AppShellLayout'
 import { AuthLayout } from '../layouts/AuthLayout'
 import { NotFoundPage, RouteErrorPage } from './RouteErrorPage'
+import { ModuleAccess } from './ModuleAccess'
 import { ProtectedRoute } from './ProtectedRoute'
 
 const LoginPage = lazy(() => import('../../features/auth/LoginPage'))
@@ -18,6 +19,8 @@ const PositionsPage = lazy(() => import('../../features/organization/PositionsPa
 const TeamsPage = lazy(() => import('../../features/organization/TeamsPage'))
 const LocationsPage = lazy(() => import('../../features/organization/LocationsPage'))
 const AttendancePage = lazy(() => import('../../features/attendance/AttendancePage'))
+const OrganizationAttendancePage = lazy(() => import('../../features/attendance/OrganizationAttendancePage'))
+const WorkRecordsPage = lazy(() => import('../../features/attendance/WorkRecordsPage'))
 const LeavePage = lazy(() => import('../../features/leave/LeavePage'))
 const RecruitmentPage = lazy(() => import('../../features/recruitment/RecruitmentPage'))
 const OnboardingPage = lazy(() => import('../../features/onboarding/OnboardingPage'))
@@ -60,6 +63,8 @@ const appPages = [
   { path: 'organization/teams', element: page(<TeamsPage />) },
   { path: 'organization/locations', element: page(<LocationsPage />) },
   { path: 'attendance', element: page(<AttendancePage />) },
+  { path: 'attendance-organization', element: page(<OrganizationAttendancePage />) },
+  { path: 'work-records', element: page(<WorkRecordsPage />) },
   { path: 'leave', element: page(<LeavePage />) },
   { path: 'recruitment', element: page(<RecruitmentPage />) },
   { path: 'onboarding', element: page(<OnboardingPage />) },
@@ -92,8 +97,13 @@ export const router = createBrowserRouter([
             element: <AppShellLayout />,
             children: [
               {
-                errorElement: <RouteErrorPage />,
-                children: appPages,
+                element: <ModuleAccess />,
+                children: [
+                  {
+                    errorElement: <RouteErrorPage />,
+                    children: appPages,
+                  },
+                ],
               },
             ],
           },

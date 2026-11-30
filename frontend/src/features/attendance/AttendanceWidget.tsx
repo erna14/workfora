@@ -1,7 +1,6 @@
-import { Button, Group, Text } from '@mantine/core'
-import { Coffee, LogIn, LogOut, Timer } from 'lucide-react'
+import { Button, Text } from '@mantine/core'
+import { Coffee, LogIn, LogOut } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { QueryState } from '../../components/ui/QueryState'
 import { formatDateTime } from '../../utils/format'
 import {
   useAttendanceTodayQuery,
@@ -10,8 +9,21 @@ import {
   useEndBreakMutation,
   useStartBreakMutation,
 } from './hooks'
-import { computeLiveElapsed, formatDuration, isActiveSession, sessionLabel } from './utils'
+import { computeLiveElapsed, formatDuration, isActiveSession } from './utils'
 import classes from './AttendanceWidget.module.css'
+
+function compactLabel(state: string | undefined): string {
+  switch (state) {
+    case 'WORKING':
+      return 'Working'
+    case 'ON_BREAK':
+      return 'On break'
+    case 'COMPLETED':
+      return 'Done'
+    default:
+      return 'Not in'
+  }
+}
 
 function statusClass(state: string | undefined): string {
   switch (state) {
@@ -24,6 +36,13 @@ function statusClass(state: string | undefined): string {
     default:
       return classes.stateNotCheckedIn
   }
+}
+
+function clock(value?: string | null): string {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(date)
 }
 
 export function AttendanceWidget() {
@@ -47,141 +66,140 @@ export function AttendanceWidget() {
   const elapsed = computeLiveElapsed(query.data, now, syncedAt)
   const busy =
     checkIn.isPending || checkOut.isPending || startBreak.isPending || endBreak.isPending
+  const record = query.data?.record
+  const flag = record?.late
+    ? `Late ${record.lateMinutes}m`
+    : record?.overtime
+      ? `OT ${record.overtimeMinutes}m`
+      : null
 
   return (
-    <section className={classes.widget} aria-label="Today's attendance">
-      <QueryState
-        isLoading={query.isLoading}
-        isError={query.isError}
-        error={query.error}
-        onRetry={() => void query.refetch()}
-      >
-        <div className={classes.header}>
-          <div className={classes.titleBlock}>
-            <p className={classes.eyebrow}>Attendance</p>
-            <h2 className={classes.title}>Today&apos;s session</h2>
-          </div>
-          <span className={`${classes.statusPill} ${statusClass(state)}`}>
-            <span className={classes.statusDot} aria-hidden />
-            {sessionLabel(state)}
-          </span>
+    <section
+      className={classes.widget}
+      data-state={state ?? 'NOT_CHECKED_IN'}
+      aria-label="Today's attendance"
+    >
+      {query.isLoading ? (
+        <Text size="sm" c="dimmed">
+          Loading today’s session…
+        </Text>
+      ) : query.isError ? (
+        <div className={classes.bar}>
+          <Text size="sm" c="dimmed">
+            Today’s session didn’t load.
+          </Text>
+          <Button variant="default" size="xs" onClick={() => void query.refetch()}>
+            Try again
+          </Button>
         </div>
-
-        <div className={classes.timerBlock}>
-          <p className={classes.timerLabel}>
-            <Group gap={6} component="span">
-              <Timer size={12} strokeWidth={2} />
-              {state === 'ON_BREAK' ? 'Break in progress · net work time' : 'Net working time'}
-            </Group>
-          </p>
-          <p className={classes.timerValue}>{formatDuration(elapsed.net)}</p>
-        </div>
-
-        <div className={classes.metrics}>
-          <div className={classes.metric}>
-            <p className={classes.metricLabel}>Check-in</p>
-            <p className={classes.metricValue}>
-              {formatDateTime(query.data?.record?.checkInAt)}
+      ) : (
+        <div className={classes.bar}>
+          <div className={classes.hero}>
+            <span className={`${classes.statusPill} ${statusClass(state)}`}>
+              <span className={classes.statusDot} aria-hidden />
+              {compactLabel(state)}
+            </span>
+            <p className={classes.timerValue}>{formatDuration(elapsed.net)}</p>
+            <p className={classes.timerLabel}>
+              {state === 'ON_BREAK' ? 'Net · break running' : 'Net today'}
             </p>
+            {flag ? <span className={classes.flag}>{flag}</span> : null}
           </div>
-          <div className={classes.metric}>
-            <p className={classes.metricLabel}>Check-out</p>
-            <p className={classes.metricValue}>
-              {formatDateTime(query.data?.record?.checkOutAt)}
-            </p>
-          </div>
-          <div className={classes.metric}>
-            <p className={classes.metricLabel}>Break total</p>
-            <p className={classes.metricValue}>{formatDuration(elapsed.breakSeconds)}</p>
-          </div>
-          <div className={classes.metric}>
-            <p className={classes.metricLabel}>Gross time</p>
-            <p className={classes.metricValue}>{formatDuration(elapsed.gross)}</p>
-          </div>
-          <div className={classes.metric}>
-            <p className={classes.metricLabel}>Net time</p>
-            <p className={classes.metricValue}>{formatDuration(elapsed.net)}</p>
-          </div>
-          <div className={classes.metric}>
-            <p className={classes.metricLabel}>Flags</p>
-            <p className={classes.metricValue}>
-              {query.data?.record?.late
-                ? `Late ${query.data.record.lateMinutes}m`
-                : query.data?.record?.overtime
-                  ? `OT ${query.data.record.overtimeMinutes}m`
-                  : '—'}
-            </p>
-          </div>
-        </div>
 
-        <div className={classes.actions}>
-          {state === 'NOT_CHECKED_IN' && (
-            <Button
-              leftSection={<LogIn size={16} />}
-              onClick={() => checkIn.mutate()}
-              loading={checkIn.isPending}
-              disabled={busy}
-            >
-              Check in
-            </Button>
-          )}
+          <div className={classes.stats}>
+            <div className={classes.stat}>
+              <p className={classes.statLabel}>Checked in</p>
+              <p className={classes.statValue} title={formatDateTime(record?.checkInAt)}>
+                {clock(record?.checkInAt)}
+              </p>
+            </div>
+            <div className={classes.stat}>
+              <p className={classes.statLabel}>Checked out</p>
+              <p className={classes.statValue} title={formatDateTime(record?.checkOutAt)}>
+                {clock(record?.checkOutAt)}
+              </p>
+            </div>
+            <div className={classes.stat}>
+              <p className={classes.statLabel}>Break</p>
+              <p className={classes.statValue}>
+                {elapsed.breakSeconds > 0 || state === 'ON_BREAK'
+                  ? formatDuration(elapsed.breakSeconds)
+                  : 'None'}
+              </p>
+            </div>
+          </div>
 
-          {state === 'WORKING' && (
-            <>
+          <div className={classes.actions}>
+            {state === 'NOT_CHECKED_IN' && (
               <Button
-                variant="light"
-                leftSection={<Coffee size={16} />}
-                onClick={() => startBreak.mutate()}
-                loading={startBreak.isPending}
+                size="xs"
+                leftSection={<LogIn size={15} />}
+                onClick={() => checkIn.mutate()}
+                loading={checkIn.isPending}
                 disabled={busy}
               >
-                Start break
+                Check in
               </Button>
-              <Button
-                color="dark"
-                leftSection={<LogOut size={16} />}
-                onClick={() => checkOut.mutate()}
-                loading={checkOut.isPending}
-                disabled={busy}
-              >
-                Check out
-              </Button>
-            </>
-          )}
+            )}
 
-          {state === 'ON_BREAK' && (
-            <>
-              <Button
-                leftSection={<Coffee size={16} />}
-                onClick={() => endBreak.mutate()}
-                loading={endBreak.isPending}
-                disabled={busy}
-              >
-                End break
-              </Button>
+            {state === 'WORKING' && (
+              <>
+                <Button
+                  size="xs"
+                  variant="light"
+                  leftSection={<Coffee size={15} />}
+                  onClick={() => startBreak.mutate()}
+                  loading={startBreak.isPending}
+                  disabled={busy}
+                >
+                  Start break
+                </Button>
+                <Button
+                  size="xs"
+                  color="dark"
+                  leftSection={<LogOut size={15} />}
+                  onClick={() => checkOut.mutate()}
+                  loading={checkOut.isPending}
+                  disabled={busy}
+                >
+                  Check out
+                </Button>
+              </>
+            )}
+
+            {state === 'ON_BREAK' && (
+              <>
+                <Button
+                  size="xs"
+                  leftSection={<Coffee size={15} />}
+                  onClick={() => endBreak.mutate()}
+                  loading={endBreak.isPending}
+                  disabled={busy}
+                >
+                  End break
+                </Button>
+                <Button
+                  size="xs"
+                  variant="subtle"
+                  color="dark"
+                  leftSection={<LogOut size={15} />}
+                  onClick={() => checkOut.mutate()}
+                  loading={checkOut.isPending}
+                  disabled={busy}
+                >
+                  Check out
+                </Button>
+              </>
+            )}
+
+            {state === 'COMPLETED' && (
               <Text size="sm" c="dimmed">
-                Check-out is available after the break ends (or auto-closes on check-out).
+                Closed for today
               </Text>
-              <Button
-                variant="subtle"
-                color="dark"
-                leftSection={<LogOut size={16} />}
-                onClick={() => checkOut.mutate()}
-                loading={checkOut.isPending}
-                disabled={busy}
-              >
-                Check out (close break)
-              </Button>
-            </>
-          )}
-
-          {state === 'COMPLETED' && (
-            <Text size="sm" c="dimmed">
-              Session closed for today. Durations are final.
-            </Text>
-          )}
+            )}
+          </div>
         </div>
-      </QueryState>
+      )}
     </section>
   )
 }

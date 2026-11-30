@@ -13,6 +13,8 @@ public record EmployeeListItemResponse(
         EmployeeStatus status,
         String jobTitle,
         UUID departmentId,
+        UUID positionId,
+        UUID teamId,
         UUID managerId,
         LocalDate hireDate
 ) {}

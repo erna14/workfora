@@ -71,8 +71,23 @@ public class LeaveController {
     }
 
     @PostMapping("/holidays")
-    @PreAuthorize("hasAuthority('leave:approve')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'HR_ADMIN', 'ORG_ADMIN')")
     public ApiResponse<HolidayResponse> createHoliday(@Valid @RequestBody HolidayRequest request) {
         return ApiResponse.of(leaveService.createHoliday(request));
+    }
+
+    @PutMapping("/holidays/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'HR_ADMIN', 'ORG_ADMIN')")
+    public ApiResponse<HolidayResponse> updateHoliday(
+            @PathVariable UUID id,
+            @Valid @RequestBody HolidayRequest request
+    ) {
+        return ApiResponse.of(leaveService.updateHoliday(id, request));
+    }
+
+    @DeleteMapping("/holidays/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'HR_ADMIN', 'ORG_ADMIN')")
+    public void deleteHoliday(@PathVariable UUID id) {
+        leaveService.deleteHoliday(id);
     }
 }

@@ -22,12 +22,12 @@ import { AppBreadcrumbs } from '../../components/shared/AppBreadcrumbs'
 import { ColorSchemeToggle } from '../../components/shared/ColorSchemeToggle'
 import { UserAvatar } from '../../components/shared/UserAvatar'
 import { fullName } from '../../utils/format'
-import { navGroups } from './navConfig'
+import { canSeeNavItem, navGroups } from './navConfig'
 
 export function AppShellLayout() {
   const [mobileOpened, { toggle: toggleMobile }] = useDisclosure()
   const [collapsed, { toggle: toggleCollapsed }] = useDisclosure(false)
-  const { user, logout } = useAuth()
+  const { user, logout, hasRole, hasPermission } = useAuth()
   const navigate = useNavigate()
   const colorScheme = useComputedColorScheme('light')
 
@@ -70,18 +70,20 @@ export function AppShellLayout() {
 
           <Group gap="xs">
             <ColorSchemeToggle />
-            <Tooltip label="Notifications">
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="lg"
-                component={Link}
-                to="/notifications"
-                aria-label="Notifications"
-              >
-                <Bell size={18} />
-              </ActionIcon>
-            </Tooltip>
+            {hasPermission('notification:read') ? (
+              <Tooltip label="Notifications">
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="lg"
+                  component={Link}
+                  to="/notifications"
+                  aria-label="Notifications"
+                >
+                  <Bell size={18} />
+                </ActionIcon>
+              </Tooltip>
+            ) : null}
 
             <Menu shadow="md" width={220} position="bottom-end">
               <Menu.Target>
@@ -101,10 +103,12 @@ export function AppShellLayout() {
               </Menu.Target>
               <Menu.Dropdown>
                 <Menu.Label>{user?.email}</Menu.Label>
-                <Menu.Item leftSection={<User size={16} />} onClick={() => navigate('/employees')}>
-                  Directory
-                </Menu.Item>
-                <Menu.Divider />
+                {hasPermission('employee:read') ? (
+                  <Menu.Item leftSection={<User size={16} />} onClick={() => navigate('/employees')}>
+                    Directory
+                  </Menu.Item>
+                ) : null}
+                {hasPermission('employee:read') ? <Menu.Divider /> : null}
                 <Menu.Item
                   color="red"
                   leftSection={<LogOut size={16} />}
@@ -128,7 +132,13 @@ export function AppShellLayout() {
         }}
       >
         <AppShell.Section grow component={ScrollArea} type="hover" offsetScrollbars>
-          {navGroups.map((group) => (
+          {navGroups
+            .map((group) => ({
+              ...group,
+              items: group.items.filter((item) => canSeeNavItem(item, hasPermission, hasRole)),
+            }))
+            .filter((group) => group.items.length > 0)
+            .map((group) => (
             <Box key={group.label} mb="md">
               {!collapsed ? (
                 <Text size="xs" tt="uppercase" fw={600} c="dimmed" px="sm" mb={6}>
