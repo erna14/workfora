@@ -1,4 +1,67 @@
-import type { Department, OrgUnitStatus, Position } from '../../types/organization'
+import type { Department, Organization, OrgUnitStatus, Position } from '../../types/organization'
+
+export function organizationQueryKey(organizationId: string | null) {
+  return ['organization', 'current', organizationId] as const
+}
+
+export const INDUSTRY_OPTIONS = [
+  'Technology',
+  'Healthcare',
+  'Finance',
+  'Manufacturing',
+  'Retail',
+  'Education',
+  'Professional Services',
+  'Other',
+].map((value) => ({ value, label: value }))
+
+export const COMPANY_SIZE_OPTIONS = ['1-10', '11-50', '51-200', '201-500', '501-1000', '1000+'].map(
+  (value) => ({ value, label: value }),
+)
+
+export const COUNTRY_OPTIONS = [
+  { value: 'US', label: 'United States' },
+  { value: 'GB', label: 'United Kingdom' },
+  { value: 'DE', label: 'Germany' },
+  { value: 'CA', label: 'Canada' },
+  { value: 'AU', label: 'Australia' },
+  { value: 'BA', label: 'Bosnia and Herzegovina' },
+  { value: 'IN', label: 'India' },
+  { value: 'Other', label: 'Other' },
+]
+
+export const TIMEZONE_OPTIONS = [
+  'UTC',
+  'America/New_York',
+  'America/Chicago',
+  'America/Los_Angeles',
+  'Europe/London',
+  'Europe/Berlin',
+  'Europe/Sarajevo',
+  'Asia/Kolkata',
+  'Australia/Sydney',
+].map((value) => ({ value, label: value }))
+
+export const WEEKDAY_OPTIONS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map((value) => ({
+  value,
+  label: value,
+}))
+
+export const CURRENCY_OPTIONS = ['USD', 'EUR', 'GBP', 'BAM', 'CAD', 'AUD', 'INR'].map((value) => ({
+  value,
+  label: value,
+}))
+
+export function formatWorkingDays(days: string[] | null | undefined): string {
+  if (!days?.length) return '—'
+  return days.join(', ')
+}
+
+export function formatWorkHours(org: Pick<Organization, 'workStartTime' | 'workEndTime'>): string {
+  const start = org.workStartTime?.slice(0, 5) || '—'
+  const end = org.workEndTime?.slice(0, 5) || '—'
+  return `${start} – ${end}`
+}
 
 export interface DepartmentListFilters {
   page: number

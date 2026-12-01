@@ -25,6 +25,7 @@ const LABELS: Record<string, string> = {
 }
 
 function labelFor(segment: string, index: number, parts: string[]): string {
+  if (segment === 'organization' && parts.length === 1) return 'Organization'
   if (LABELS[segment]) return LABELS[segment]
   if (parts[index - 1] === 'employees' && segment !== 'new') return 'Profile'
   return segment

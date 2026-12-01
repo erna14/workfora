@@ -1,6 +1,32 @@
 import { z } from 'zod'
 import { ORG_UNIT_STATUSES } from '../../types/organization'
 
+export const organizationFormSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Organization name is required').max(200),
+    legalName: z.string().trim().max(255),
+    companyEmail: z.union([z.literal(''), z.email('Enter a valid company email')]),
+    industry: z.string().trim().max(100),
+    companySize: z.string().trim().max(50),
+    country: z.string().trim().max(100),
+    timezone: z.string().trim().min(1, 'Select a time zone').max(64),
+    website: z.string().trim().max(255),
+    phone: z.string().trim().max(50),
+    defaultCurrency: z
+      .string()
+      .trim()
+      .regex(/^[A-Z]{3}$/, 'Use a 3-letter currency code'),
+    workingDays: z.array(z.string()).min(1, 'Select at least one working day'),
+    workStartTime: z.string().min(1, 'Start time is required'),
+    workEndTime: z.string().min(1, 'End time is required'),
+  })
+  .refine((value) => value.workEndTime > value.workStartTime, {
+    message: 'End time must be after start time',
+    path: ['workEndTime'],
+  })
+
+export type OrganizationFormValues = z.infer<typeof organizationFormSchema>
+
 export const departmentFormSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(150, 'Name must be 150 characters or fewer'),
   code: z.string().trim().min(1, 'Code is required').max(50, 'Code must be 50 characters or fewer'),

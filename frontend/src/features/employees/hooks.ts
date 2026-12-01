@@ -1,5 +1,6 @@
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
 import { useAuth } from '../../app/providers/AuthProvider'
 import {
   activateEmployee,
@@ -12,6 +13,7 @@ import {
 } from './api'
 import type { EmployeeCreateRequest, EmployeeUpdateRequest } from '../../types/employee'
 import { errorMessage } from '../../utils/format'
+import { settleBulk, type BulkSettlement } from './structure'
 
 export const employeeKeys = {
   all: ['employees'] as const,
@@ -101,5 +103,58 @@ export function useActivateEmployeeMutation() {
     onError: (error) => {
       notifications.show({ color: 'red', message: errorMessage(error) })
     },
+  })
+}
+
+interface BulkItem {
+  id: string
+  label: string
+}
+
+function useRefreshEmployees() {
+  const queryClient = useQueryClient()
+  return useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: employeeKeys.lists() })
+    await queryClient.invalidateQueries({ queryKey: employeeKeys.details() })
+    await queryClient.invalidateQueries({ queryKey: ['departments'] })
+    await queryClient.invalidateQueries({ queryKey: ['positions'] })
+  }, [queryClient])
+}
+
+async function settleAndRefresh(
+  jobs: Array<BulkItem & { run: () => Promise<void> }>,
+  refresh: () => Promise<void>,
+): Promise<BulkSettlement> {
+  const result = await settleBulk(jobs, errorMessage)
+  if (result.succeededIds.length > 0) await refresh()
+  return result
+}
+
+export function useBulkDeactivateEmployeesMutation() {
+  const refresh = useRefreshEmployees()
+  return useMutation({
+    mutationFn: (items: BulkItem[]) =>
+      settleAndRefresh(
+        items.map((item) => ({
+          ...item,
+          run: () => deactivateEmployee(item.id).then(() => undefined),
+        })),
+        refresh,
+      ),
+  })
+}
+
+export function useBulkUpdateEmployeesMutation() {
+  const refresh = useRefreshEmployees()
+  return useMutation({
+    mutationFn: (items: Array<BulkItem & { payload: EmployeeUpdateRequest }>) =>
+      settleAndRefresh(
+        items.map((item) => ({
+          id: item.id,
+          label: item.label,
+          run: () => updateEmployee(item.id, item.payload).then(() => undefined),
+        })),
+        refresh,
+      ),
   })
 }

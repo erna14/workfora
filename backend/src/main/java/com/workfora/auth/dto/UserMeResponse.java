@@ -8,6 +8,9 @@ public record UserMeResponse(
         String email,
         UUID employeeId,
         UUID organizationId,
+        String organizationName,
+        String firstName,
+        String lastName,
         List<String> roles,
         List<String> permissions
 ) {

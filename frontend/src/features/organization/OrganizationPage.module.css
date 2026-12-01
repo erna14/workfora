@@ -1,0 +1,66 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid var(--workfora-border);
+  border-radius: 16px;
+  background: var(--workfora-surface);
+  padding: 1.15rem 1.25rem;
+}
+
+.heroIcon {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--mantine-color-blue-3);
+  background: color-mix(in srgb, var(--mantine-color-blue-6) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mantine-color-blue-6) 28%, transparent);
+}
+
+.heroBody {
+  min-width: 0;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.heroMeta {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.card {
+  border: 1px solid var(--workfora-border);
+  border-radius: 16px;
+  background: var(--workfora-surface);
+  padding: 1rem 1.1rem 1.15rem;
+}
+
+.cardHead {
+  margin-bottom: 0.95rem;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.field {
+  min-width: 0;
+}

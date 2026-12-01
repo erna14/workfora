@@ -4,6 +4,8 @@ import type {
   Department,
   DepartmentWrite,
   Location,
+  Organization,
+  OrganizationWrite,
   OrgUnitStatus,
   Position,
   PositionWrite,
@@ -152,4 +154,21 @@ export async function createTeam(payload: Partial<Team>) {
 
 export async function createLocation(payload: Partial<Location>) {
   return unwrap(await api.post<ApiResponse<Location> | Location>('/locations', payload))
+}
+
+export async function fetchCurrentOrganization(organizationId?: string) {
+  return unwrap(
+    await api.get<ApiResponse<Organization>>(
+      `/organizations/current${toSearchParams({ organizationId })}`,
+    ),
+  )
+}
+
+export async function updateCurrentOrganization(payload: OrganizationWrite, organizationId?: string) {
+  return unwrap(
+    await api.put<ApiResponse<Organization>>(
+      `/organizations/current${toSearchParams({ organizationId })}`,
+      payload,
+    ),
+  )
 }

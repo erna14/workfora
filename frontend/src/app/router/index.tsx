@@ -14,6 +14,7 @@ const DashboardPage = lazy(() => import('../../features/dashboard/DashboardPage'
 const EmployeesPage = lazy(() => import('../../features/employees/EmployeesPage'))
 const EmployeeProfilePage = lazy(() => import('../../features/employees/EmployeeProfilePage'))
 const EmployeeCreatePage = lazy(() => import('../../features/employees/EmployeeCreatePage'))
+const OrganizationPage = lazy(() => import('../../features/organization/OrganizationPage'))
 const DepartmentsPage = lazy(() => import('../../features/organization/DepartmentsPage'))
 const PositionsPage = lazy(() => import('../../features/organization/PositionsPage'))
 const TeamsPage = lazy(() => import('../../features/organization/TeamsPage'))
@@ -58,6 +59,7 @@ const appPages = [
   { path: 'employees', element: page(<EmployeesPage />) },
   { path: 'employees/new', element: page(<EmployeeCreatePage />) },
   { path: 'employees/:id', element: page(<EmployeeProfilePage />) },
+  { path: 'organization', element: page(<OrganizationPage />) },
   { path: 'organization/departments', element: page(<DepartmentsPage />) },
   { path: 'organization/positions', element: page(<PositionsPage />) },
   { path: 'organization/teams', element: page(<TeamsPage />) },

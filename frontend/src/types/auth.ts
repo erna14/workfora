@@ -3,6 +3,7 @@ export interface AuthUser {
   email: string
   employeeId: string | null
   organizationId: string | null
+  organizationName: string | null
   firstName: string | null
   lastName: string | null
   roles: string[]

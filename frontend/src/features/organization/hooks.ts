@@ -2,17 +2,19 @@ import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { useAuth } from '../../app/providers/AuthProvider'
-import type { DepartmentWrite, OrgUnitStatus, PositionWrite } from '../../types/organization'
+import type { DepartmentWrite, OrganizationWrite, OrgUnitStatus, PositionWrite } from '../../types/organization'
 import { errorMessage } from '../../utils/format'
 import {
   createDepartment,
   createPosition,
   deleteDepartment,
   deletePosition,
+  fetchCurrentOrganization,
   fetchDepartments,
   fetchLocations,
   fetchPositions,
   fetchTeams,
+  updateCurrentOrganization,
   updateDepartment,
   updateDepartmentStatus,
   updatePosition,
@@ -20,6 +22,7 @@ import {
 } from './api'
 import {
   departmentQueryKey,
+  organizationQueryKey,
   positionQueryKey,
   settleBulk,
   type BulkSettlement,
@@ -29,6 +32,34 @@ import {
 
 function useOrganizationId() {
   return useAuth().user?.organizationId ?? null
+}
+
+export function useCurrentOrganizationQuery() {
+  const organizationId = useOrganizationId()
+  return useQuery({
+    queryKey: organizationQueryKey(organizationId),
+    queryFn: () => fetchCurrentOrganization(organizationId ?? undefined),
+    enabled: Boolean(organizationId),
+  })
+}
+
+export function useUpdateOrganizationMutation() {
+  const organizationId = useOrganizationId()
+  const queryClient = useQueryClient()
+  const { refreshUser } = useAuth()
+
+  return useMutation({
+    mutationFn: (payload: OrganizationWrite) =>
+      updateCurrentOrganization(payload, organizationId ?? undefined),
+    onSuccess: async (organization) => {
+      queryClient.setQueryData(organizationQueryKey(organizationId), organization)
+      await refreshUser()
+      notifications.show({ color: 'teal', message: 'Organization updated' })
+    },
+    onError: (error) => {
+      notifications.show({ color: 'red', message: errorMessage(error, 'Could not update organization') })
+    },
+  })
 }
 
 export function useDepartmentListQuery(filters: DepartmentListFilters) {

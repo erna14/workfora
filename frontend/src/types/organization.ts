@@ -2,6 +2,42 @@ export const ORG_UNIT_STATUSES = ['ACTIVE', 'INACTIVE'] as const
 
 export type OrgUnitStatus = (typeof ORG_UNIT_STATUSES)[number]
 
+export interface Organization {
+  id: string
+  name: string
+  legalName: string | null
+  slug: string
+  companyEmail: string | null
+  industry: string | null
+  companySize: string | null
+  country: string | null
+  timezone: string
+  website: string | null
+  phone: string | null
+  defaultCurrency: string
+  workingDays: string[]
+  workStartTime: string
+  workEndTime: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface OrganizationWrite {
+  name: string
+  legalName?: string | null
+  companyEmail?: string | null
+  industry?: string | null
+  companySize?: string | null
+  country?: string | null
+  timezone: string
+  website?: string | null
+  phone?: string | null
+  defaultCurrency: string
+  workingDays: string[]
+  workStartTime: string
+  workEndTime: string
+}
+
 export interface Department {
   id: string
   code: string

@@ -4,6 +4,10 @@ import com.workfora.auth.dto.LoginRequest;
 import com.workfora.auth.dto.LoginResponse;
 import com.workfora.auth.dto.UserMeResponse;
 import com.workfora.common.exception.BusinessException;
+import com.workfora.employee.domain.Employee;
+import com.workfora.employee.repository.EmployeeRepository;
+import com.workfora.organization.domain.Organization;
+import com.workfora.organization.repository.OrganizationRepository;
 import com.workfora.identity.domain.Permission;
 import com.workfora.identity.domain.RefreshToken;
 import com.workfora.identity.domain.Role;
@@ -41,18 +45,24 @@ public class AuthService {
     private final JwtService jwtService;
     private final UserAccountRepository userAccountRepository;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final EmployeeRepository employeeRepository;
+    private final OrganizationRepository organizationRepository;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public AuthService(
             AuthenticationManager authenticationManager,
             JwtService jwtService,
             UserAccountRepository userAccountRepository,
-            RefreshTokenRepository refreshTokenRepository
+            RefreshTokenRepository refreshTokenRepository,
+            EmployeeRepository employeeRepository,
+            OrganizationRepository organizationRepository
     ) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userAccountRepository = userAccountRepository;
         this.refreshTokenRepository = refreshTokenRepository;
+        this.employeeRepository = employeeRepository;
+        this.organizationRepository = organizationRepository;
     }
 
     @Transactional
@@ -170,11 +180,32 @@ public class AuthService {
                 .distinct()
                 .sorted()
                 .toList();
+
+        String firstName = null;
+        String lastName = null;
+        if (user.getEmployeeId() != null) {
+            Employee employee = employeeRepository.findById(user.getEmployeeId()).orElse(null);
+            if (employee != null) {
+                firstName = employee.getFirstName();
+                lastName = employee.getLastName();
+            }
+        }
+
+        String organizationName = null;
+        if (user.getOrganizationId() != null) {
+            organizationName = organizationRepository.findById(user.getOrganizationId())
+                    .map(Organization::getName)
+                    .orElse(null);
+        }
+
         return new UserMeResponse(
                 user.getId(),
                 user.getEmail(),
                 user.getEmployeeId(),
                 user.getOrganizationId(),
+                organizationName,
+                firstName,
+                lastName,
                 roles,
                 permissions
         );

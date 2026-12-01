@@ -66,6 +66,9 @@ class AuthIntegrationTest {
         mockMvc.perform(get("/api/v1/auth/me")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.email").value("admin@workfora.com"));
+                .andExpect(jsonPath("$.data.email").value("admin@workfora.com"))
+                .andExpect(jsonPath("$.data.organizationName").value("Workfora Demo"))
+                .andExpect(jsonPath("$.data.firstName").value("Alex"))
+                .andExpect(jsonPath("$.data.lastName").value("Admin"));
     }
 }

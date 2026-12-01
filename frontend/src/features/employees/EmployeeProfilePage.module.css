@@ -1,0 +1,483 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.back {
+  align-self: flex-start;
+}
+
+.hero {
+  border: 1px solid var(--workfora-border);
+  border-radius: 16px;
+  background: var(--workfora-surface);
+  padding: 1.15rem 1.25rem 0;
+  overflow: hidden;
+}
+
+.heroTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.15rem;
+}
+
+.identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.avatar {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: linear-gradient(145deg, var(--mantine-color-blue-6), var(--mantine-color-blue-8));
+}
+
+.identityBody {
+  min-width: 0;
+  padding-top: 0.1rem;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  background: color-mix(in srgb, var(--mantine-color-green-6) 16%, transparent);
+  color: var(--mantine-color-green-3);
+}
+
+.statusDot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--mantine-color-green-4);
+}
+
+.statusInactive {
+  background: color-mix(in srgb, var(--mantine-color-red-6) 16%, transparent);
+  color: var(--mantine-color-red-3);
+}
+
+.statusInactive .statusDot {
+  background: var(--mantine-color-red-4);
+}
+
+.role {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.keyFacts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0 -1.25rem;
+  padding: 0.95rem 1.25rem;
+  border-top: 1px solid var(--workfora-border);
+  background: color-mix(in srgb, var(--mantine-color-dark-6) 35%, transparent);
+}
+
+.keyLabel {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.keyValue {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18.5rem;
+  gap: 1rem;
+  align-items: start;
+}
+
+.main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 12px;
+  border: 1px solid var(--workfora-border);
+  background: var(--workfora-surface);
+  overflow-x: auto;
+}
+
+.tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--mantine-color-dimmed);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.55rem 0.85rem;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--mantine-color-text);
+  background: color-mix(in srgb, var(--mantine-color-gray-6) 12%, transparent);
+}
+
+.tabActive {
+  color: var(--mantine-color-text);
+  background: color-mix(in srgb, var(--mantine-color-gray-5) 18%, transparent);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.card {
+  border: 1px solid var(--workfora-border);
+  border-radius: 16px;
+  background: var(--workfora-surface);
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.95rem;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem 1.1rem;
+}
+
+.field {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.fieldIcon {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--mantine-color-dimmed);
+  border: 1px solid var(--workfora-border);
+  background: color-mix(in srgb, var(--mantine-color-gray-6) 10%, transparent);
+}
+
+.fieldBody {
+  min-width: 0;
+}
+
+.fieldLabel {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.fieldValue {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.fieldValueRow {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+}
+
+.addLink {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0.2rem 0 0;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--mantine-color-blue-4);
+  cursor: pointer;
+}
+
+.addLink:hover {
+  text-decoration: underline;
+}
+
+.copyBtn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--mantine-color-dimmed);
+  padding: 0.1rem;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.copyBtn:hover {
+  color: var(--mantine-color-text);
+  background: color-mix(in srgb, var(--mantine-color-gray-6) 16%, transparent);
+}
+
+.emptyPanel {
+  border: 1px dashed color-mix(in srgb, var(--workfora-border) 90%, var(--mantine-color-gray-5));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--workfora-surface) 80%, transparent);
+  min-height: 16rem;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+.emptyIcon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 0.85rem;
+  color: var(--mantine-color-dimmed);
+  border: 1px solid var(--workfora-border);
+  background: var(--workfora-surface);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.emptyText {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.progressHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.progressPct {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--mantine-color-blue-4);
+}
+
+.progressTrack {
+  height: 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mantine-color-gray-6) 28%, transparent);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mantine-color-blue-5);
+}
+
+.progressMeta {
+  margin: 0.55rem 0 0.65rem;
+  font-size: 0.78rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.missingList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.missingItem {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--mantine-color-blue-4);
+  cursor: pointer;
+  text-align: left;
+}
+
+.missingItem:hover {
+  text-decoration: underline;
+}
+
+.managerBox {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.25rem;
+  padding: 0.85rem;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--workfora-border) 90%, var(--mantine-color-gray-5));
+  color: var(--mantine-color-dimmed);
+}
+
+.managerFilled {
+  border-style: solid;
+  color: var(--mantine-color-text);
+}
+
+.managerIcon {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid var(--workfora-border);
+  color: var(--mantine-color-dimmed);
+}
+
+.managerName {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.managerMeta {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.listItem + .listItem {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid color-mix(in srgb, var(--workfora-border) 70%, transparent);
+}
+
+.listTitle {
+  margin: 0;
+  font-size: 0.925rem;
+  font-weight: 600;
+}
+
+.listMeta {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.listNotes {
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 64rem) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    order: -1;
+  }
+}
+
+@media (max-width: 48rem) {
+  .keyFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fields {
+    grid-template-columns: 1fr;
+  }
+}

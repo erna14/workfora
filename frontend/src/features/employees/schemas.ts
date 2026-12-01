@@ -20,3 +20,32 @@ export const employeeFormSchema = z.object({
 })
 
 export type EmployeeFormValues = z.infer<typeof employeeFormSchema>
+
+const keepOrId = z.string()
+
+export const employeeBulkSchema = z
+  .object({
+    departmentId: keepOrId,
+    positionId: keepOrId,
+    teamId: keepOrId,
+    managerId: keepOrId,
+    locationId: keepOrId,
+    jobTitleMode: z.enum(['__keep__', 'set', 'clear']),
+    jobTitle: z.string().trim().max(150, 'Job title must be 150 characters or fewer'),
+  })
+  .refine(
+    (value) =>
+      (value.departmentId !== '' && value.departmentId !== '__keep__') ||
+      (value.positionId !== '' && value.positionId !== '__keep__') ||
+      (value.teamId !== '' && value.teamId !== '__keep__') ||
+      (value.managerId !== '' && value.managerId !== '__keep__') ||
+      (value.locationId !== '' && value.locationId !== '__keep__') ||
+      value.jobTitleMode !== '__keep__',
+    { message: 'Choose at least one change', path: ['departmentId'] },
+  )
+  .refine((value) => value.jobTitleMode !== 'set' || value.jobTitle.length > 0, {
+    message: 'Enter a job title',
+    path: ['jobTitle'],
+  })
+
+export type EmployeeBulkValues = z.infer<typeof employeeBulkSchema>

@@ -1,19 +1,4 @@
-import {
-  ActionIcon,
-  AppShell,
-  Box,
-  Burger,
-  Group,
-  Menu,
-  NavLink,
-  ScrollArea,
-  Text,
-  TextInput,
-  Title,
-  Tooltip,
-  UnstyledButton,
-  useComputedColorScheme,
-} from '@mantine/core'
+import { ActionIcon, AppShell, Box, Burger, Group, Menu, NavLink, ScrollArea, Text, TextInput, Title, Tooltip, UnstyledButton, useComputedColorScheme } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { Bell, ChevronLeft, ChevronRight, LogOut, Search, User } from 'lucide-react'
 import { Link, NavLink as RouterNavLink, Outlet, useNavigate } from 'react-router'
@@ -21,7 +6,6 @@ import { useAuth } from '../providers/AuthProvider'
 import { AppBreadcrumbs } from '../../components/shared/AppBreadcrumbs'
 import { ColorSchemeToggle } from '../../components/shared/ColorSchemeToggle'
 import { UserAvatar } from '../../components/shared/UserAvatar'
-import { fullName } from '../../utils/format'
 import { canSeeNavItem, navGroups } from './navConfig'
 
 export function AppShellLayout() {
@@ -36,23 +20,12 @@ export function AppShellLayout() {
   const surfaceBorder = '1px solid var(--workfora-border)'
   const chromeBg = isDark ? 'var(--mantine-color-dark-7)' : 'var(--mantine-color-body)'
 
+  const displayName = [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim() || user?.email || 'User'
+  //const organizationName = user?.organizationName?.trim() || null
+
   return (
-    <AppShell
-      header={{ height: 60 }}
-      navbar={{
-        width: navbarWidth,
-        breakpoint: 'sm',
-        collapsed: { mobile: !mobileOpened },
-      }}
-      padding="md"
-    >
-      <AppShell.Header
-        px="md"
-        style={{
-          borderBottom: surfaceBorder,
-          background: chromeBg,
-        }}
-      >
+    <AppShell header={{ height: 60 }} navbar={{ width: navbarWidth, breakpoint: 'sm', collapsed: { mobile: !mobileOpened }, }} padding="md">
+      <AppShell.Header px="md" style={{ borderBottom: surfaceBorder, background: chromeBg, }}>
         <Group h="100%" justify="space-between">
           <Group gap="sm">
             <Burger opened={mobileOpened} onClick={toggleMobile} hiddenFrom="sm" size="sm" />
@@ -89,10 +62,10 @@ export function AppShellLayout() {
               <Menu.Target>
                 <UnstyledButton>
                   <Group gap="sm">
-                    <UserAvatar firstName={user?.firstName} lastName={user?.lastName} />
+                    <UserAvatar firstName={user?.firstName} lastName={user?.lastName} email={user?.email} />
                     <Box visibleFrom="sm">
                       <Text size="sm" fw={500} lh={1.2}>
-                        {fullName(user?.firstName, user?.lastName) || user?.email}
+                        {displayName}
                       </Text>
                       <Text size="xs" c="dimmed">
                         {user?.roles?.[0]?.replaceAll('_', ' ') ?? 'User'}
@@ -124,13 +97,7 @@ export function AppShellLayout() {
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar
-        p="sm"
-        style={{
-          borderRight: surfaceBorder,
-          background: chromeBg,
-        }}
-      >
+      <AppShell.Navbar p="sm" style={{ borderRight: surfaceBorder, background: chromeBg }}>
         <AppShell.Section grow component={ScrollArea} type="hover" offsetScrollbars>
           {navGroups
             .map((group) => ({

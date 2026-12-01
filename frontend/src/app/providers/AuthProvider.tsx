@@ -17,6 +17,7 @@ interface AuthContextValue {
   isBootstrapping: boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  refreshUser: () => Promise<AuthUser | null>
   hasPermission: (permission: string) => boolean
   hasRole: (...roles: string[]) => boolean
 }
@@ -95,6 +96,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }, [])
 
+  const refreshUser = useCallback(async () => {
+    if (!tokenStore.get()) {
+      setUser(null)
+      return null
+    }
+    const nextUser = await fetchMe()
+    setUser(nextUser)
+    return nextUser
+  }, [])
+
   const hasPermission = useCallback(
     (permission: string) => user?.permissions?.includes(permission) ?? false,
     [user],
@@ -112,10 +123,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isBootstrapping,
       login,
       logout,
+      refreshUser,
       hasPermission,
       hasRole,
     }),
-    [user, isBootstrapping, login, logout, hasPermission, hasRole],
+    [user, isBootstrapping, login, logout, refreshUser, hasPermission, hasRole],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
