@@ -12,12 +12,7 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({
-  title,
-  description,
-  actionLabel,
-  onAction,
-  icon,
-  color = 'brand',
+  title, description, actionLabel, onAction, icon, color = 'brand',
 }: EmptyStateProps) {
   return (
     <Center py={64} px="md">

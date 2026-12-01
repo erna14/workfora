@@ -1,6 +1,6 @@
 import { api } from '../../services/apiClient'
 import type { ApiResponse } from '../../types/api'
-import type { DashboardSummary } from '../../types/dashboard'
+import type { DashboardSummary } from './types'
 
 export async function fetchDashboardSummary(): Promise<DashboardSummary> {
   const response = await api.get<ApiResponse<DashboardSummary> | DashboardSummary>(

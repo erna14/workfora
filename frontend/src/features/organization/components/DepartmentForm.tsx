@@ -1,11 +1,11 @@
 import { Button, Group, Select, Stack, Textarea, TextInput } from '@mantine/core'
 import { useForm } from '@tanstack/react-form'
 import { useMemo } from 'react'
-import { useEmployeesQuery } from '../employees/hooks'
-import { fieldError } from '../../utils/fieldError'
-import { departmentFormSchema, type DepartmentFormValues } from './schemas'
-import { orgUnitStatusOptions } from './structure'
-import type { Department } from '../../types/organization'
+import { useEmployeesQuery } from '@/features/employees/hooks'
+import { fieldError } from '@/utils/fieldError'
+import { departmentFormSchema, type DepartmentFormValues } from '../schemas'
+import { orgUnitStatusOptions } from '../structure'
+import type { Department } from '../types'
 
 interface DepartmentFormProps {
   department?: Department | null

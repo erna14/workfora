@@ -1,7 +1,7 @@
 import { ActionIcon, Button, Stack, Tooltip } from '@mantine/core'
 import { SlidersHorizontal } from 'lucide-react'
 import { Children, Fragment, isValidElement, useEffect, useState, type ReactNode } from 'react'
-import { AppDrawer } from './AppDrawer'
+import { AppDrawer } from '@/components/ui/AppDrawer'
 import classes from './TableToolbar.module.css'
 
 interface TableToolbarProps {

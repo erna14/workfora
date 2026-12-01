@@ -1,8 +1,7 @@
 import { Button, Group, MultiSelect, Select, SimpleGrid, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@tanstack/react-form'
-import type { Organization } from '../../types/organization'
-import { fieldError } from '../../utils/fieldError'
-import { organizationFormSchema, type OrganizationFormValues } from './schemas'
+import { fieldError } from '@/utils/fieldError'
+import { organizationFormSchema, type OrganizationFormValues } from '../schemas'
 import {
   COMPANY_SIZE_OPTIONS,
   COUNTRY_OPTIONS,
@@ -10,7 +9,8 @@ import {
   INDUSTRY_OPTIONS,
   TIMEZONE_OPTIONS,
   WEEKDAY_OPTIONS,
-} from './structure'
+} from '../structure'
+import type { Organization } from '../types'
 
 interface OrganizationFormProps {
   organization: Organization

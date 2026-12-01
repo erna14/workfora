@@ -1,6 +1,6 @@
 import { Badge, Group, Stack, Table, Text } from '@mantine/core'
 import { AppDrawer } from '../../components/ui/AppDrawer'
-import type { EmployeeListItem } from '../../types/employee'
+import type { EmployeeListItem } from '@/features/employees/types'
 import type { AttendanceRecord } from './types'
 import classes from './AttendancePage.module.css'
 import {

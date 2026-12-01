@@ -1,4 +1,12 @@
-import type { Department, Organization, OrgUnitStatus, Position } from '../../types/organization'
+import {
+  bulkOutcomeNotice as sharedBulkOutcomeNotice,
+  settleBulk,
+  type BulkSettlement,
+} from '@/components/list'
+import type { Department, Organization, OrgUnitStatus, Position } from './types'
+
+export type { BulkSettlement }
+export { settleBulk }
 
 export function organizationQueryKey(organizationId: string | null) {
   return ['organization', 'current', organizationId] as const
@@ -224,53 +232,20 @@ export function positionWriteFromBulk(position: Position, patch: PositionBulkPat
   }
 }
 
-export interface BulkSettlement {
-  succeededIds: string[]
-  failures: string[]
-}
-
 export function bulkOutcomeNotice(
   action: 'deleted' | 'updated',
   singular: string,
   plural: string,
   result: BulkSettlement,
 ): { color: 'green' | 'red' | 'yellow'; message: string } {
-  const succeeded = result.succeededIds.length
-  const failed = result.failures.length
-  if (failed === 0) {
-    return {
-      color: 'green',
-      message: succeeded === 1 ? `${singular} ${action}` : `${succeeded} ${plural} ${action}`,
-    }
-  }
-  if (succeeded === 0) {
-    return {
-      color: 'red',
-      message: result.failures[0] ?? (action === 'deleted' ? 'Delete failed' : 'Update failed'),
-    }
-  }
-  const verb = action === 'deleted' ? 'Deleted' : 'Updated'
-  return {
-    color: 'yellow',
-    message: `${verb} ${succeeded}. ${failed} could not be ${action}.`,
-  }
-}
-
-export async function settleBulk(
-  jobs: Array<{ id: string; label: string; run: () => Promise<void> }>,
-  message: (error: unknown) => string,
-): Promise<BulkSettlement> {
-  const succeededIds: string[] = []
-  const failures: string[] = []
-  for (const job of jobs) {
-    try {
-      await job.run()
-      succeededIds.push(job.id)
-    } catch (error) {
-      failures.push(`${job.label}: ${message(error)}`)
-    }
-  }
-  return { succeededIds, failures }
+  return sharedBulkOutcomeNotice({
+    action,
+    pastVerb: action === 'deleted' ? 'Deleted' : 'Updated',
+    singular,
+    plural,
+    result,
+    failFallback: action === 'deleted' ? 'Delete failed' : 'Update failed',
+  })
 }
 
 export function deleteConfirmation(kind: 'department' | 'position', name: string) {

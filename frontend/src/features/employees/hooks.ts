@@ -1,7 +1,8 @@
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
-import { useAuth } from '../../app/providers/AuthProvider'
+import { useAuth } from '@/app/providers/AuthProvider'
+import { errorMessage } from '@/utils/format'
 import {
   activateEmployee,
   createEmployee,
@@ -11,9 +12,8 @@ import {
   updateEmployee,
   type EmployeeListParams,
 } from './api'
-import type { EmployeeCreateRequest, EmployeeUpdateRequest } from '../../types/employee'
-import { errorMessage } from '../../utils/format'
 import { settleBulk, type BulkSettlement } from './structure'
+import type { EmployeeCreateRequest, EmployeeUpdateRequest } from './types'
 
 export const employeeKeys = {
   all: ['employees'] as const,

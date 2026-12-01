@@ -1,10 +1,10 @@
 import { Button, Group, Select, Stack, Text } from '@mantine/core'
 import { useForm } from '@tanstack/react-form'
 import { useMemo } from 'react'
-import { useEmployeesQuery } from '../employees/hooks'
-import { fieldError } from '../../utils/fieldError'
-import { departmentBulkSchema, type DepartmentBulkValues } from './schemas'
-import { orgUnitStatusOptions } from './structure'
+import { useEmployeesQuery } from '@/features/employees/hooks'
+import { fieldError } from '@/utils/fieldError'
+import { departmentBulkSchema, type DepartmentBulkValues } from '../schemas'
+import { orgUnitStatusOptions } from '../structure'
 
 interface DepartmentBulkFormProps {
   count: number

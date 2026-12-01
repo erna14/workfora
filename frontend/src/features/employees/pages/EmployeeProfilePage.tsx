@@ -1,5 +1,4 @@
-import { ActionIcon, Button, Tooltip } from '@mantine/core'
-import { notifications } from '@mantine/notifications'
+import { Button } from '@mantine/core'
 import { Link, useLocation, useParams } from 'react-router'
 import {
   ArrowLeft,
@@ -7,7 +6,6 @@ import {
   Building2,
   CalendarDays,
   Cake,
-  Copy,
   IdCard,
   Mail,
   MapPin,
@@ -18,38 +16,35 @@ import {
   Shield,
   UserRound,
 } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
-import { useAuth } from '../../app/providers/AuthProvider'
-import { AppDrawer } from '../../components/ui/AppDrawer'
-import { QueryState } from '../../components/ui/QueryState'
-import { formatDate, formatDateTime, fullName, initials } from '../../utils/format'
+import { useMemo, useState } from 'react'
+import { useAuth } from '@/app/providers/AuthProvider'
+import { AppDrawer } from '@/components/ui/AppDrawer'
+import { QueryState } from '@/components/ui/QueryState'
 import {
   useDepartmentsQuery,
   useLocationsQuery,
   usePositionsQuery,
   useTeamsQuery,
-} from '../organization/hooks'
-import { EmployeeForm } from './EmployeeForm'
+} from '@/features/organization/hooks'
+import { formatDate, formatDateTime, fullName, initials } from '@/utils/format'
+import { EmployeeForm } from '../components/EmployeeForm'
+import {
+  ProfileEmptyPanel,
+  ProfileField,
+  ProfileSectionCard,
+  type ProfileFieldItem,
+} from '../components/ProfileSections'
 import {
   useActivateEmployeeMutation,
   useDeactivateEmployeeMutation,
   useEmployeeQuery,
   useEmployeesQuery,
   useUpdateEmployeeMutation,
-} from './hooks'
-import type { EmployeeFormValues } from './schemas'
+} from '../hooks'
+import type { EmployeeFormValues } from '../schemas'
 import classes from './EmployeeProfilePage.module.css'
 
 type TabId = 'overview' | 'employment' | 'contacts' | 'documents'
-
-interface FieldItem {
-  key: string
-  label: string
-  value?: string | null
-  icon: ReactNode
-  copyable?: boolean
-  addLabel: string
-}
 
 function tenureShort(hireDate?: string | null): string {
   if (!hireDate) return '—'
@@ -63,98 +58,6 @@ function completenessScore(values: Array<string | null | undefined>) {
   const filled = values.filter((value) => Boolean(value && String(value).trim())).length
   const pct = total === 0 ? 0 : Math.round((filled / total) * 100)
   return { total, filled, missing: total - filled, pct }
-}
-
-async function copyText(value: string) {
-  try {
-    await navigator.clipboard.writeText(value)
-    notifications.show({ color: 'teal', message: 'Copied' })
-  } catch {
-    notifications.show({ color: 'red', message: 'Could not copy' })
-  }
-}
-
-function Field({
-  item,
-  canWrite,
-  onAdd,
-}: {
-  item: FieldItem
-  canWrite: boolean
-  onAdd: () => void
-}) {
-  const hasValue = Boolean(item.value?.trim())
-  return (
-    <div className={classes.field}>
-      <span className={classes.fieldIcon} aria-hidden>
-        {item.icon}
-      </span>
-      <div className={classes.fieldBody}>
-        <p className={classes.fieldLabel}>{item.label}</p>
-        {hasValue ? (
-          <div className={classes.fieldValueRow}>
-            <p className={classes.fieldValue}>{item.value}</p>
-            {item.copyable ? (
-              <Tooltip label="Copy">
-                <button
-                  type="button"
-                  className={classes.copyBtn}
-                  aria-label={`Copy ${item.label}`}
-                  onClick={() => void copyText(item.value!)}
-                >
-                  <Copy size={13} />
-                </button>
-              </Tooltip>
-            ) : null}
-          </div>
-        ) : canWrite ? (
-          <button type="button" className={classes.addLink} onClick={onAdd}>
-            Not set · Add
-          </button>
-        ) : (
-          <p className={classes.fieldValue}>—</p>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function SectionCard({
-  title,
-  canWrite,
-  onEdit,
-  children,
-}: {
-  title: string
-  canWrite: boolean
-  onEdit: () => void
-  children: ReactNode
-}) {
-  return (
-    <section className={classes.card}>
-      <div className={classes.cardHead}>
-        <h2 className={classes.cardTitle}>{title}</h2>
-        {canWrite ? (
-          <ActionIcon variant="subtle" color="gray" aria-label={`Edit ${title}`} onClick={onEdit}>
-            <Pencil size={15} />
-          </ActionIcon>
-        ) : null}
-      </div>
-      {children}
-    </section>
-  )
-}
-
-function EmptyState({ title, description, icon }: { title: string; description: string; icon: ReactNode }) {
-  return (
-    <div className={classes.emptyPanel}>
-      <div>
-        <div className={classes.emptyIcon}>{icon}</div>
-        <p className={classes.emptyTitle}>{title}</p>
-        <p className={classes.emptyText}>{description}</p>
-      </div>
-    </div>
-  )
 }
 
 export default function EmployeeProfilePage() {
@@ -246,7 +149,7 @@ export default function EmployeeProfilePage() {
   const completeness = completenessScore(tracked.map((item) => item.value))
   const missing = tracked.filter((item) => !item.value?.toString().trim())
 
-  const contactFields: FieldItem[] = [
+  const contactFields: ProfileFieldItem[] = [
     {
       key: 'workEmail',
       label: 'Work email',
@@ -273,7 +176,7 @@ export default function EmployeeProfilePage() {
     },
   ]
 
-  const organizationFields: FieldItem[] = [
+  const organizationFields: ProfileFieldItem[] = [
     {
       key: 'department',
       label: 'Department',
@@ -311,7 +214,7 @@ export default function EmployeeProfilePage() {
     },
   ]
 
-  const personalFields: FieldItem[] = [
+  const personalFields: ProfileFieldItem[] = [
     {
       key: 'dob',
       label: 'Date of birth',
@@ -459,35 +362,35 @@ export default function EmployeeProfilePage() {
 
                 {tab === 'overview' ? (
                   <div className={classes.stack}>
-                    <SectionCard title="Contact" canWrite={canWrite} onEdit={openEdit}>
+                    <ProfileSectionCard title="Contact" canWrite={canWrite} onEdit={openEdit}>
                       <div className={classes.fields}>
                         {contactFields.map((item) => (
-                          <Field key={item.key} item={item} canWrite={canWrite} onAdd={openEdit} />
+                          <ProfileField key={item.key} item={item} canWrite={canWrite} onAdd={openEdit} />
                         ))}
                       </div>
-                    </SectionCard>
+                    </ProfileSectionCard>
 
-                    <SectionCard title="Organization" canWrite={canWrite} onEdit={openEdit}>
+                    <ProfileSectionCard title="Organization" canWrite={canWrite} onEdit={openEdit}>
                       <div className={classes.fields}>
                         {organizationFields.map((item) => (
-                          <Field key={item.key} item={item} canWrite={canWrite} onAdd={openEdit} />
+                          <ProfileField key={item.key} item={item} canWrite={canWrite} onAdd={openEdit} />
                         ))}
                       </div>
-                    </SectionCard>
+                    </ProfileSectionCard>
 
-                    <SectionCard title="Personal" canWrite={canWrite} onEdit={openEdit}>
+                    <ProfileSectionCard title="Personal" canWrite={canWrite} onEdit={openEdit}>
                       <div className={classes.fields}>
                         {personalFields.map((item) => (
-                          <Field key={item.key} item={item} canWrite={canWrite} onAdd={openEdit} />
+                          <ProfileField key={item.key} item={item} canWrite={canWrite} onAdd={openEdit} />
                         ))}
                       </div>
-                    </SectionCard>
+                    </ProfileSectionCard>
                   </div>
                 ) : null}
 
                 {tab === 'employment' ? (
                   history.length === 0 ? (
-                    <EmptyState
+                    <ProfileEmptyPanel
                       title="Nothing here yet"
                       description="Add details to complete this section."
                       icon={<Briefcase size={18} />}
@@ -512,7 +415,7 @@ export default function EmployeeProfilePage() {
 
                 {tab === 'contacts' ? (
                   contacts.length === 0 ? (
-                    <EmptyState
+                    <ProfileEmptyPanel
                       title="Nothing here yet"
                       description="Add details to complete this section."
                       icon={<Phone size={18} />}
@@ -535,7 +438,7 @@ export default function EmployeeProfilePage() {
 
                 {tab === 'documents' ? (
                   documents.length === 0 ? (
-                    <EmptyState
+                    <ProfileEmptyPanel
                       title="Nothing here yet"
                       description="Add details to complete this section."
                       icon={<IdCard size={18} />}

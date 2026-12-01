@@ -1,15 +1,9 @@
 import { Checkbox, Group, Pagination, Paper, Select, Table, Text, UnstyledButton } from '@mantine/core'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
-import {
-  createColumnHelper,
-  tableFeatures,
-  useTable,
-  type ColumnDef,
-  type TableFeatures,
-} from '@tanstack/react-table'
+import { createColumnHelper, tableFeatures, useTable, type ColumnDef, type TableFeatures, } from '@tanstack/react-table'
 import { useMemo, useRef } from 'react'
-import { toggleColumnSort } from '../../utils/sort'
-import { EmptyState } from './EmptyState'
+import { toggleColumnSort } from '@/utils/sort'
+import { EmptyState } from '@/components/ui/EmptyState'
 
 const features = tableFeatures({})
 
@@ -45,21 +39,10 @@ export function createDataTableHelper<TData extends object>() {
 }
 
 export function DataTable<TData extends object>({
-  data,
-  columns,
-  page,
-  pageSize,
-  totalPages,
-  totalElements,
-  onPageChange,
-  onPageSizeChange,
-  emptyTitle = 'No results',
-  emptyDescription = 'Try adjusting search or filters.',
-  getRowId,
-  onRowClick,
-  selection,
-  sorting,
+  data, columns, page, pageSize, totalPages, totalElements, onPageChange, onPageSizeChange, emptyTitle = 'No results',
+  emptyDescription = 'Try adjusting search or filters.', getRowId, onRowClick, selection, sorting,
 }: DataTableProps<TData>) {
+  
   const stableData = useMemo(() => data, [data])
   const anchor = useRef<number | null>(null)
   const shiftKey = useRef(false)

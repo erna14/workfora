@@ -16,7 +16,7 @@ import {
   resolveDepartmentSelection,
   settleBulk,
 } from './structure'
-import type { Department, Position } from '../../types/organization'
+import type { Department, Position } from './types'
 
 const orgA = 'org-a'
 const orgB = 'org-b'

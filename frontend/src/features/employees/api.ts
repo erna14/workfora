@@ -1,13 +1,13 @@
-import { api } from '../../services/apiClient'
-import type { ApiResponse, PageParams, PageResponse } from '../../types/api'
+import { api } from '@/services/apiClient'
+import type { ApiResponse, PageParams, PageResponse } from '@/types/api'
+import { toSearchParams } from '@/utils/queryParams'
 import type {
   EmployeeCreateRequest,
   EmployeeDetail,
   EmployeeListItem,
   EmployeeStatus,
   EmployeeUpdateRequest,
-} from '../../types/employee'
-import { toSearchParams } from '../../utils/queryParams'
+} from './types'
 
 export interface EmployeeListParams extends PageParams {
   status?: EmployeeStatus | ''

@@ -2,21 +2,28 @@ import { Button, Group, Select, Stack, Text, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { Plus, Search } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
-import { useAuth } from '../../app/providers/AuthProvider'
-import { StatusBadge } from '../../components/shared/StatusBadge'
-import { AppDrawer } from '../../components/ui/AppDrawer'
-import { createDataTableHelper, DataTable } from '../../components/ui/DataTable'
-import { TableBulkActions } from '../../components/ui/TableBulkActions'
-import { TableFilterActions } from '../../components/ui/TableFilterActions'
-import { TableToolbar } from '../../components/ui/TableToolbar'
-import { TableRowActions } from '../../components/ui/TableRowActions'
-import { useDrawerList } from '../../components/ui/useDrawerList'
-import { useRowSelection } from '../../components/ui/useRowSelection'
-import { PageHeader } from '../../components/ui/PageHeader'
-import { QueryState } from '../../components/ui/QueryState'
-import { useDebouncedValue } from '../../hooks/useDebouncedValue'
-import type { OrgUnitStatus, Position } from '../../types/organization'
-import { errorMessage, formatDateTime } from '../../utils/format'
+import { useAuth } from '@/app/providers/AuthProvider'
+import {
+  BulkEditDrawer,
+  ConfirmBulkDrawer,
+  createDataTableHelper,
+  DataTable,
+  TableBulkActions,
+  TableFilterActions,
+  TableRowActions,
+  TableToolbar,
+  useDrawerList,
+  useEditorDrawer,
+  usePagedListState,
+  useRowSelection,
+} from '@/components/list'
+import { StatusBadge } from '@/components/shared/StatusBadge'
+import { AppDrawer } from '@/components/ui/AppDrawer'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { QueryState } from '@/components/ui/QueryState'
+import { errorMessage, formatDateTime } from '@/utils/format'
+import { PositionBulkForm } from '../components/PositionBulkForm'
+import { PositionForm } from '../components/PositionForm'
 import {
   useBulkDeletePositionsMutation,
   useBulkUpdatePositionsMutation,
@@ -25,10 +32,8 @@ import {
   usePositionListQuery,
   usePositionStatusMutation,
   useUpdatePositionMutation,
-} from './hooks'
-import { PositionBulkForm } from './PositionBulkForm'
-import { PositionForm } from './PositionForm'
-import type { PositionBulkValues, PositionFormValues } from './schemas'
+} from '../hooks'
+import type { PositionBulkValues, PositionFormValues } from '../schemas'
 import {
   activeDepartmentOptions,
   bulkDeleteConfirmation,
@@ -38,11 +43,10 @@ import {
   positionBulkPatch,
   positionSortOptions,
   positionWriteFromBulk,
-} from './structure'
+} from '../structure'
+import type { OrgUnitStatus, Position } from '../types'
 
 const helper = createDataTableHelper<Position>()
-
-type EditorMode = 'create' | 'edit' | 'view' | null
 
 export default function PositionsPage() {
   const { user, hasPermission } = useAuth()
@@ -51,15 +55,9 @@ export default function PositionsPage() {
   const canUpdate = hasPermission('position:update')
   const canDelete = hasPermission('position:delete')
 
-  const [page, setPage] = useState(0)
-  const [sort, setSort] = useState('title,asc')
-  const [pageSize, setPageSize] = useState(20)
-  const [search, setSearch] = useState('')
-  const [status, setStatus] = useState<OrgUnitStatus | null>(null)
+  const list = usePagedListState<OrgUnitStatus>({ initialSort: 'title,asc' })
+  const { mode, selected, open, close } = useEditorDrawer<Position>()
   const [departmentId, setDepartmentId] = useState<string | null>(null)
-  const [debouncedSearch] = useDebouncedValue(search, 300)
-  const [mode, setMode] = useState<EditorMode>(null)
-  const [selected, setSelected] = useState<Position | null>(null)
   const [bulkEdit, setBulkEdit] = useState(false)
   const [bulkErrors, setBulkErrors] = useState<string[]>([])
   const {
@@ -80,12 +78,12 @@ export default function PositionsPage() {
   )
 
   const query = usePositionListQuery({
-    page,
-    size: pageSize,
-    search: debouncedSearch || undefined,
-    status: status ?? undefined,
+    page: list.page,
+    size: list.pageSize,
+    search: list.debouncedSearch || undefined,
+    status: list.status ?? undefined,
     departmentId: departmentId || undefined,
-    sort,
+    sort: list.sort,
   })
 
   const createMutation = useCreatePositionMutation()
@@ -96,16 +94,6 @@ export default function PositionsPage() {
   const busy = bulkDelete.isPending || bulkUpdate.isPending
   const rows = query.data?.data
   const selection = useRowSelection(rows)
-
-  const open = useCallback((next: EditorMode, position: Position | null) => {
-    setSelected(position)
-    setMode(next)
-  }, [])
-
-  const close = useCallback(() => {
-    setMode(null)
-    setSelected(null)
-  }, [])
 
   const { mutate: changePositionStatus } = statusMutation
   const changeStatus = useCallback(
@@ -225,6 +213,7 @@ export default function PositionsPage() {
   )
   const tableRows = rows ?? []
   const canSelect = canUpdate || canDelete
+  const filtersDirty = list.filtersDirty || departmentId !== null
 
   return (
     <>
@@ -240,17 +229,14 @@ export default function PositionsPage() {
         }
       />
       <TableToolbar
-        filtersActive={search !== '' || status !== null || departmentId !== null || sort !== 'title,asc'}
+        filtersActive={filtersDirty}
         filters={
           <>
             <TextInput
               placeholder="Search title or level"
               leftSection={<Search size={16} />}
-              value={search}
-              onChange={(event) => {
-                setSearch(event.currentTarget.value)
-                setPage(0)
-              }}
+              value={list.search}
+              onChange={(event) => list.setSearch(event.currentTarget.value)}
             />
             <Select
               placeholder="Department"
@@ -260,28 +246,24 @@ export default function PositionsPage() {
               value={departmentId}
               onChange={(value) => {
                 setDepartmentId(value)
-                setPage(0)
+                list.setPage(0)
               }}
             />
             <Select
               placeholder="Status"
               clearable
               data={orgUnitStatusOptions}
-              value={status}
-              onChange={(value) => {
-                setStatus(parseOrgUnitStatus(value))
-                setPage(0)
-              }}
+              value={list.status}
+              onChange={(value) => list.setStatus(parseOrgUnitStatus(value))}
             />
             <Select
               aria-label="Sort"
               data={positionSortOptions}
-              value={sort}
+              value={list.sort}
               allowDeselect={false}
               onChange={(value) => {
                 if (!value) return
-                setSort(value)
-                setPage(0)
+                list.setSort(value)
               }}
             />
           </>
@@ -289,15 +271,12 @@ export default function PositionsPage() {
         actions={
           <>
             <TableFilterActions
-              dirty={search !== '' || status !== null || departmentId !== null || sort !== 'title,asc'}
+              dirty={filtersDirty}
               refreshing={query.isFetching}
               onRefresh={() => void query.refetch()}
               onClear={() => {
-                setSearch('')
-                setStatus(null)
+                list.clearFilters()
                 setDepartmentId(null)
-                setSort('title,asc')
-                setPage(0)
               }}
             />
             {canSelect ? (
@@ -331,24 +310,18 @@ export default function PositionsPage() {
         <DataTable
           data={tableRows}
           columns={columns}
-          page={query.data?.meta.page ?? page}
-          pageSize={query.data?.meta.size ?? pageSize}
+          page={query.data?.meta.page ?? list.page}
+          pageSize={query.data?.meta.size ?? list.pageSize}
           totalPages={query.data?.meta.totalPages ?? 0}
           totalElements={query.data?.meta.totalElements ?? 0}
-          onPageChange={setPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size)
-            setPage(0)
-          }}
+          onPageChange={list.setPage}
+          onPageSizeChange={list.setPageSize}
           getRowId={(row) => row.id}
           onRowClick={(row) => open('view', row)}
           sorting={{
-            value: sort,
+            value: list.sort,
             columns: ['title', 'level', 'status'],
-            onChange: (next) => {
-              setSort(next)
-              setPage(0)
-            },
+            onChange: (next) => list.setSort(next),
           }}
           selection={
             canSelect
@@ -403,56 +376,33 @@ export default function PositionsPage() {
         ) : null}
       </AppDrawer>
 
-      <AppDrawer
+      <BulkEditDrawer
         opened={bulkEdit}
-        onClose={() => {
-          if (!busy) setBulkEdit(false)
-        }}
+        busy={busy}
+        errors={bulkErrors}
         title={`Edit ${selection.selectedRows.length} ${selection.selectedRows.length === 1 ? 'position' : 'positions'}`}
+        onClose={() => setBulkEdit(false)}
       >
-        {bulkErrors.length > 0 ? (
-          <Stack gap={4} mb="md">
-            {bulkErrors.map((line) => (
-              <Text key={line} size="sm" c="red">
-                {line}
-              </Text>
-            ))}
-          </Stack>
-        ) : null}
-        {bulkEdit ? (
-          <PositionBulkForm
-            count={selection.selectedRows.length}
-            onCancel={() => setBulkEdit(false)}
-            onSubmit={applyBulkEdit}
-          />
-        ) : null}
-      </AppDrawer>
+        <PositionBulkForm
+          count={selection.selectedRows.length}
+          onCancel={() => setBulkEdit(false)}
+          onSubmit={applyBulkEdit}
+        />
+      </BulkEditDrawer>
 
-      <AppDrawer
+      <ConfirmBulkDrawer
         opened={deleteOpened}
-        onClose={() => {
-          if (!busy) setDeleteVisible(false)
-        }}
-        onExitTransitionEnd={clearDeleteAfterClose}
         title={confirmation.title}
-      >
-        <Stack>
-          <Text size="sm">{confirmation.body}</Text>
-          {deleteErrors.map((line) => (
-            <Text key={line} size="sm" c="red">
-              {line}
-            </Text>
-          ))}
-          <Group justify="flex-end">
-            <Button variant="default" disabled={busy} onClick={() => setDeleteVisible(false)}>
-              Cancel
-            </Button>
-            <Button color="red" loading={busy} onClick={() => void confirmDelete()}>
-              {pendingDelete.length === 1 ? 'Delete position' : `Delete ${pendingDelete.length} positions`}
-            </Button>
-          </Group>
-        </Stack>
-      </AppDrawer>
+        body={confirmation.body}
+        errors={deleteErrors}
+        busy={busy}
+        confirmLabel={
+          pendingDelete.length === 1 ? 'Delete position' : `Delete ${pendingDelete.length} positions`
+        }
+        onClose={() => setDeleteVisible(false)}
+        onConfirm={() => void confirmDelete()}
+        onExitTransitionEnd={clearDeleteAfterClose}
+      />
     </>
   )
 }

@@ -1,14 +1,18 @@
 import { Button, Select, Stack, Text, TextInput } from '@mantine/core'
 import { Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { useAuth } from '../../app/providers/AuthProvider'
-import { createDataTableHelper, DataTable } from '../../components/ui/DataTable'
-import { PageHeader } from '../../components/ui/PageHeader'
-import { QueryState } from '../../components/ui/QueryState'
-import { TableFilterActions } from '../../components/ui/TableFilterActions'
-import { TableToolbar } from '../../components/ui/TableToolbar'
-import { formatDateTime } from '../../utils/format'
+import { useAuth } from '@/app/providers/AuthProvider'
+import {
+  createDataTableHelper,
+  DataTable,
+  TableFilterActions,
+  TableToolbar,
+  usePagedListState,
+} from '@/components/list'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { QueryState } from '@/components/ui/QueryState'
+import { formatDateTime } from '@/utils/format'
 import { AssetHistoryPanel } from './AssetHistoryPanel'
 import { useAssetHistoryFeedQuery, useAssetHistoryQuery } from './hooks'
 import { historyDetail, historyTitle } from './structure'
@@ -30,12 +34,15 @@ export default function AssetHistoryPage() {
   const canView = hasPermission('asset:read') || hasPermission('asset:write')
   const [searchParams, setSearchParams] = useSearchParams()
   const assetId = searchParams.get('asset')
-  const [page, setPage] = useState(0)
-  const [search, setSearch] = useState('')
-  const [type, setType] = useState<string | null>(null)
+  const list = usePagedListState({ initialPageSize: PAGE_SIZE })
 
   const feed = useAssetHistoryFeedQuery(
-    { page, size: PAGE_SIZE, search: search.trim() || undefined, type: type ?? undefined },
+    {
+      page: list.page,
+      size: list.pageSize,
+      search: list.debouncedSearch.trim() || undefined,
+      type: list.status ?? undefined,
+    },
     canView && !assetId,
   )
   const history = useAssetHistoryQuery(canView ? assetId : null)
@@ -154,7 +161,7 @@ export default function AssetHistoryPage() {
     )
   }
 
-  const filtersActive = search !== '' || type !== null
+  const filtersActive = list.filtersDirty
   const totalElements = feed.data?.meta.totalElements ?? 0
 
   return (
@@ -175,21 +182,15 @@ export default function AssetHistoryPage() {
             <TextInput
               placeholder="Search asset name or tag"
               leftSection={<Search size={16} />}
-              value={search}
-              onChange={(event) => {
-                setSearch(event.currentTarget.value)
-                setPage(0)
-              }}
+              value={list.search}
+              onChange={(event) => list.setSearch(event.currentTarget.value)}
             />
             <Select
               placeholder="Event"
               clearable
               data={eventTypes}
-              value={type}
-              onChange={(value) => {
-                setType(value)
-                setPage(0)
-              }}
+              value={list.status}
+              onChange={(value) => list.setStatus(value)}
             />
           </>
         }
@@ -198,11 +199,7 @@ export default function AssetHistoryPage() {
             dirty={filtersActive}
             refreshing={feed.isFetching}
             onRefresh={() => void feed.refetch()}
-            onClear={() => {
-              setSearch('')
-              setType(null)
-              setPage(0)
-            }}
+            onClear={() => list.clearFilters()}
           />
         }
       />
@@ -225,11 +222,11 @@ export default function AssetHistoryPage() {
         <DataTable
           data={rows ?? []}
           columns={columns}
-          page={feed.data?.meta.page ?? page}
-          pageSize={PAGE_SIZE}
+          page={feed.data?.meta.page ?? list.page}
+          pageSize={list.pageSize}
           totalPages={feed.data?.meta.totalPages ?? 0}
           totalElements={totalElements}
-          onPageChange={setPage}
+          onPageChange={list.setPage}
           getRowId={(row) => `${row.assetId}-${row.event.type}-${row.event.occurredAt}-${row.event.field ?? ''}`}
           onRowClick={(row) => openAsset(row.assetId)}
           emptyTitle="No history on this page"

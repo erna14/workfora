@@ -1,23 +1,28 @@
-import { ActionIcon, Button, Checkbox, Group, Paper, Select, SimpleGrid, Stack, Text, TextInput, ThemeIcon, Tooltip } from '@mantine/core'
+import { ActionIcon, Button, Checkbox, Group, Paper, Select, SimpleGrid, Stack, Text, TextInput, Tooltip } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useForm } from '@tanstack/react-form'
-import { Archive, Banknote, History, Package, PackageCheck, Pencil, Plus, Search, Tags, Undo2, UserCheck, UserPlus } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { Archive, History, Pencil, Plus, Search, Tags, Undo2, UserPlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useAuth } from '../../app/providers/AuthProvider'
-import { StatusBadge } from '../../components/shared/StatusBadge'
-import { AppDrawer } from '../../components/ui/AppDrawer'
-import { createDataTableHelper, DataTable } from '../../components/ui/DataTable'
-import { PageHeader } from '../../components/ui/PageHeader'
-import { QueryState } from '../../components/ui/QueryState'
-import { TableBulkActions } from '../../components/ui/TableBulkActions'
-import { TableFilterActions } from '../../components/ui/TableFilterActions'
-import { TableToolbar } from '../../components/ui/TableToolbar'
-import { useRowSelection } from '../../components/ui/useRowSelection'
-import { fieldError } from '../../utils/fieldError'
-import { errorMessage, formatDateTime } from '../../utils/format'
+import { useAuth } from '@/app/providers/AuthProvider'
+import { StatusBadge } from '@/components/shared/StatusBadge'
+import { AppDrawer } from '@/components/ui/AppDrawer'
+import {
+  BulkEditDrawer,
+  createDataTableHelper,
+  DataTable,
+  TableBulkActions,
+  TableFilterActions,
+  TableToolbar,
+  usePagedListState,
+  useRowSelection,
+} from '@/components/list'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { QueryState } from '@/components/ui/QueryState'
+import { fieldError } from '@/utils/fieldError'
+import { errorMessage, formatDateTime } from '@/utils/format'
 import { AssetForm } from './AssetForm'
+import { AssetSummaryCards } from './AssetSummaryCards'
 import { AssignAssetForm } from './AssignAssetForm'
 import { CategoryManager } from './CategoryManager'
 import {
@@ -61,17 +66,20 @@ export default function AssetsPage() {
   const canWrite = hasPermission('asset:write')
   const canView = canRead || canWrite
 
-  const [page, setPage] = useState(0)
-  const [sort, setSort] = useState('name,asc')
-  const [search, setSearch] = useState('')
+  const list = usePagedListState<AssetStatus>({
+    initialPageSize: ASSET_PAGE_SIZE,
+    initialSort: 'name,asc',
+  })
   const [categoryId, setCategoryId] = useState<string | null>(null)
-  const [status, setStatus] = useState<AssetStatus | null>(null)
   const [archived, setArchived] = useState(false)
   const [drawer, setDrawer] = useState<Drawer>(null)
   const [selected, setSelected] = useState<Asset | null>(null)
   const [pendingArchive, setPendingArchive] = useState<Asset[]>([])
 
-  const assets = useAssetListQuery({ page, size: ASSET_PAGE_SIZE, sort, archived }, canView)
+  const assets = useAssetListQuery(
+    { page: list.page, size: list.pageSize, sort: list.sort, archived },
+    canView,
+  )
   const categories = useAssetCategoriesQuery(canView)
   const createAsset = useCreateAssetMutation()
   const updateAsset = useUpdateAssetMutation()
@@ -89,11 +97,11 @@ export default function AssetsPage() {
     () => new Map((categories.data ?? []).map((category) => [category.id, category.name])),
     [categories.data],
   )
-  const filtersActive = search !== '' || categoryId !== null || status !== null || sort !== 'name,asc' || archived
+  const filtersActive = list.filtersDirty || categoryId !== null || archived
   const pageRows = assets.data?.data
   const visibleRows = useMemo(
-    () => filterAssets(pageRows ?? [], { search, categoryId, status }),
-    [pageRows, search, categoryId, status],
+    () => filterAssets(pageRows ?? [], { search: list.search, categoryId, status: list.status }),
+    [pageRows, list.search, categoryId, list.status],
   )
   const selection = useRowSelection(canWrite && !archived ? visibleRows : [])
   const totalElements = assets.data?.meta.totalElements ?? 0
@@ -378,22 +386,7 @@ export default function AssetsPage() {
           )
         }
       />
-      <SimpleGrid cols={{ base: 1, xs: 2, md: 4 }} spacing="sm" mb="md">
-        <SummaryCard icon={Package} color="pink" label="Total assets" value={totalElements.toLocaleString()} />
-        <SummaryCard
-          icon={PackageCheck}
-          color="green"
-          label="Available"
-          value={summary.available.toLocaleString()}
-        />
-        <SummaryCard icon={UserCheck} color="blue" label="Assigned" value={summary.assigned.toLocaleString()} />
-        <SummaryCard
-          icon={Banknote}
-          color="violet"
-          label="Purchase value"
-          value={formatPurchaseCost(summary.purchaseValue)}
-        />
-      </SimpleGrid>
+      <AssetSummaryCards totalElements={totalElements} summary={summary} />
       <TableToolbar
         filtersActive={filtersActive}
         filters={
@@ -401,8 +394,8 @@ export default function AssetsPage() {
             <TextInput
               placeholder="Search name, tag, or serial"
               leftSection={<Search size={16} />}
-              value={search}
-              onChange={(event) => setSearch(event.currentTarget.value)}
+              value={list.search}
+              onChange={(event) => list.setSearch(event.currentTarget.value)}
             />
             <Select
               aria-label="Inventory"
@@ -414,7 +407,7 @@ export default function AssetsPage() {
               allowDeselect={false}
               onChange={(value) => {
                 setArchived(value === 'archived')
-                setPage(0)
+                list.setPage(0)
                 selection.clear()
               }}
             />
@@ -430,18 +423,17 @@ export default function AssetsPage() {
               placeholder="Status"
               clearable
               data={assetStatusOptions}
-              value={status}
-              onChange={(value) => setStatus(value === 'ASSIGNED' || value === 'AVAILABLE' ? value : null)}
+              value={list.status}
+              onChange={(value) => list.setStatus(value === 'ASSIGNED' || value === 'AVAILABLE' ? value : null)}
             />
             <Select
               aria-label="Sort"
               data={assetSortOptions}
-              value={sort}
+              value={list.sort}
               allowDeselect={false}
               onChange={(value) => {
                 if (!value) return
-                setSort(value)
-                setPage(0)
+                list.setSort(value)
               }}
             />
           </>
@@ -453,12 +445,9 @@ export default function AssetsPage() {
               refreshing={assets.isFetching}
               onRefresh={() => void assets.refetch()}
               onClear={() => {
-                setSearch('')
+                list.clearFilters()
                 setCategoryId(null)
-                setStatus(null)
-                setSort('name,asc')
                 setArchived(false)
-                setPage(0)
                 selection.clear()
               }}
             />
@@ -495,11 +484,11 @@ export default function AssetsPage() {
         <DataTable
           data={visibleRows}
           columns={columns}
-          page={assets.data?.meta.page ?? page}
-          pageSize={ASSET_PAGE_SIZE}
+          page={assets.data?.meta.page ?? list.page}
+          pageSize={list.pageSize}
           totalPages={totalPages}
           totalElements={totalElements}
-          onPageChange={setPage}
+          onPageChange={list.setPage}
           emptyTitle={filteredEmpty ? 'No matching assets on this page' : 'No assets on this page'}
           emptyDescription={
             filteredEmpty
@@ -518,11 +507,10 @@ export default function AssetsPage() {
               : undefined
           }
           sorting={{
-            value: sort,
+            value: list.sort,
             columns: ['name', 'serialNumber', 'status', 'purchaseDate', 'purchaseCost'],
             onChange: (next) => {
-              setSort(next)
-              setPage(0)
+              list.setSort(next)
             },
           }}
         />
@@ -571,16 +559,19 @@ export default function AssetsPage() {
           />
         ) : null}
       </AppDrawer>
-      <AppDrawer opened={drawer === 'bulkEdit'} onClose={close} title="Edit category">
-        {drawer === 'bulkEdit' ? (
-          <BulkCategoryForm
-            count={selection.selectedIds.length}
-            categories={categories.data ?? []}
-            onCancel={close}
-            onSubmit={saveBulkCategory}
-          />
-        ) : null}
-      </AppDrawer>
+      <BulkEditDrawer
+        opened={drawer === 'bulkEdit'}
+        busy={bulkCategory.isPending}
+        title="Edit category"
+        onClose={close}
+      >
+        <BulkCategoryForm
+          count={selection.selectedIds.length}
+          categories={categories.data ?? []}
+          onCancel={close}
+          onSubmit={saveBulkCategory}
+        />
+      </BulkEditDrawer>
       <AppDrawer opened={drawer === 'return' && selected != null} onClose={close} title="Return asset">
         {selected && drawer === 'return' ? (
           <Stack>
@@ -779,34 +770,6 @@ function DetailField({ label, value }: { label: string; value: string }) {
       </Text>
       <Text size="sm">{value}</Text>
     </Stack>
-  )
-}
-
-function SummaryCard({
-  icon: Icon,
-  label,
-  value,
-  color,
-}: {
-  icon: LucideIcon
-  label: string
-  value: string
-  color: string
-}) {
-  return (
-    <Paper withBorder px="sm" py="xs" radius="md">
-      <Group gap="xs" wrap="nowrap">
-        <ThemeIcon variant="light" color={color} size={28} radius="md">
-          <Icon size={15} strokeWidth={1.75} />
-        </ThemeIcon>
-        <Text size="sm" truncate>
-          {label}
-        </Text>
-      </Group>
-      <Text fw={600} fz="lg" lh={1.2} mt={6}>
-        {value}
-      </Text>
-    </Paper>
   )
 }
 

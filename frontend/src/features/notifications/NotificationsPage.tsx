@@ -1,4 +1,4 @@
-import { ApiListPage } from '../../components/ui/ApiListPage'
+import { ApiListPage } from '@/components/list'
 
 export default function NotificationsPage() {
   return (

@@ -2,23 +2,28 @@ import { Button, Group, Select, Stack, Text, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { Plus, Search } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
-import { useAuth } from '../../app/providers/AuthProvider'
-import { StatusBadge } from '../../components/shared/StatusBadge'
-import { AppDrawer } from '../../components/ui/AppDrawer'
-import { createDataTableHelper, DataTable } from '../../components/ui/DataTable'
-import { TableBulkActions } from '../../components/ui/TableBulkActions'
-import { TableFilterActions } from '../../components/ui/TableFilterActions'
-import { TableToolbar } from '../../components/ui/TableToolbar'
-import { TableRowActions } from '../../components/ui/TableRowActions'
-import { useDrawerList } from '../../components/ui/useDrawerList'
-import { useRowSelection } from '../../components/ui/useRowSelection'
-import { PageHeader } from '../../components/ui/PageHeader'
-import { QueryState } from '../../components/ui/QueryState'
-import { useDebouncedValue } from '../../hooks/useDebouncedValue'
-import type { Department, OrgUnitStatus } from '../../types/organization'
-import { errorMessage, formatDateTime } from '../../utils/format'
-import { DepartmentBulkForm } from './DepartmentBulkForm'
-import { DepartmentForm } from './DepartmentForm'
+import { useAuth } from '@/app/providers/AuthProvider'
+import {
+  BulkEditDrawer,
+  ConfirmBulkDrawer,
+  createDataTableHelper,
+  DataTable,
+  TableBulkActions,
+  TableFilterActions,
+  TableRowActions,
+  TableToolbar,
+  useDrawerList,
+  useEditorDrawer,
+  usePagedListState,
+  useRowSelection,
+} from '@/components/list'
+import { StatusBadge } from '@/components/shared/StatusBadge'
+import { AppDrawer } from '@/components/ui/AppDrawer'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { QueryState } from '@/components/ui/QueryState'
+import { errorMessage, formatDateTime } from '@/utils/format'
+import { DepartmentBulkForm } from '../components/DepartmentBulkForm'
+import { DepartmentForm } from '../components/DepartmentForm'
 import {
   useBulkDeleteDepartmentsMutation,
   useBulkUpdateDepartmentsMutation,
@@ -26,8 +31,8 @@ import {
   useDepartmentListQuery,
   useDepartmentStatusMutation,
   useUpdateDepartmentMutation,
-} from './hooks'
-import type { DepartmentBulkValues, DepartmentFormValues } from './schemas'
+} from '../hooks'
+import type { DepartmentBulkValues, DepartmentFormValues } from '../schemas'
 import {
   bulkDeleteConfirmation,
   bulkOutcomeNotice,
@@ -36,11 +41,10 @@ import {
   departmentWriteFromBulk,
   orgUnitStatusOptions,
   parseOrgUnitStatus,
-} from './structure'
+} from '../structure'
+import type { Department, OrgUnitStatus } from '../types'
 
 const helper = createDataTableHelper<Department>()
-
-type EditorMode = 'create' | 'edit' | 'view' | null
 
 export default function DepartmentsPage() {
   const { user, hasPermission } = useAuth()
@@ -49,14 +53,8 @@ export default function DepartmentsPage() {
   const canUpdate = hasPermission('department:update')
   const canDelete = hasPermission('department:delete')
 
-  const [page, setPage] = useState(0)
-  const [sort, setSort] = useState('name,asc')
-  const [pageSize, setPageSize] = useState(20)
-  const [search, setSearch] = useState('')
-  const [status, setStatus] = useState<OrgUnitStatus | null>(null)
-  const [debouncedSearch] = useDebouncedValue(search, 300)
-  const [mode, setMode] = useState<EditorMode>(null)
-  const [selected, setSelected] = useState<Department | null>(null)
+  const list = usePagedListState<OrgUnitStatus>({ initialSort: 'name,asc' })
+  const { mode, selected, open, close } = useEditorDrawer<Department>()
   const [bulkEdit, setBulkEdit] = useState(false)
   const [bulkErrors, setBulkErrors] = useState<string[]>([])
   const {
@@ -71,11 +69,11 @@ export default function DepartmentsPage() {
   } = useDrawerList<Department>()
 
   const query = useDepartmentListQuery({
-    page,
-    size: pageSize,
-    search: debouncedSearch || undefined,
-    status: status ?? undefined,
-    sort,
+    page: list.page,
+    size: list.pageSize,
+    search: list.debouncedSearch || undefined,
+    status: list.status ?? undefined,
+    sort: list.sort,
   })
 
   const createMutation = useCreateDepartmentMutation()
@@ -86,16 +84,6 @@ export default function DepartmentsPage() {
   const busy = bulkDelete.isPending || bulkUpdate.isPending
   const rows = query.data?.data
   const selection = useRowSelection(rows)
-
-  const open = useCallback((next: EditorMode, department: Department | null) => {
-    setSelected(department)
-    setMode(next)
-  }, [])
-
-  const close = useCallback(() => {
-    setMode(null)
-    setSelected(null)
-  }, [])
 
   const { mutate: changeDepartmentStatus } = statusMutation
   const changeStatus = useCallback(
@@ -232,37 +220,30 @@ export default function DepartmentsPage() {
         }
       />
       <TableToolbar
-        filtersActive={search !== '' || status !== null || sort !== 'name,asc'}
+        filtersActive={list.filtersDirty}
         filters={
           <>
             <TextInput
               placeholder="Search name or code"
               leftSection={<Search size={16} />}
-              value={search}
-              onChange={(event) => {
-                setSearch(event.currentTarget.value)
-                setPage(0)
-              }}
+              value={list.search}
+              onChange={(event) => list.setSearch(event.currentTarget.value)}
             />
             <Select
               placeholder="Status"
               clearable
               data={orgUnitStatusOptions}
-              value={status}
-              onChange={(value) => {
-                setStatus(parseOrgUnitStatus(value))
-                setPage(0)
-              }}
+              value={list.status}
+              onChange={(value) => list.setStatus(parseOrgUnitStatus(value))}
             />
             <Select
               aria-label="Sort"
               data={departmentSortOptions}
-              value={sort}
+              value={list.sort}
               allowDeselect={false}
               onChange={(value) => {
                 if (!value) return
-                setSort(value)
-                setPage(0)
+                list.setSort(value)
               }}
             />
           </>
@@ -270,15 +251,10 @@ export default function DepartmentsPage() {
         actions={
           <>
             <TableFilterActions
-              dirty={search !== '' || status !== null || sort !== 'name,asc'}
+              dirty={list.filtersDirty}
               refreshing={query.isFetching}
               onRefresh={() => void query.refetch()}
-              onClear={() => {
-                setSearch('')
-                setStatus(null)
-                setSort('name,asc')
-                setPage(0)
-              }}
+              onClear={list.clearFilters}
             />
             {canSelect ? (
               <TableBulkActions
@@ -315,24 +291,18 @@ export default function DepartmentsPage() {
         <DataTable
           data={tableRows}
           columns={columns}
-          page={query.data?.meta.page ?? page}
-          pageSize={query.data?.meta.size ?? pageSize}
+          page={query.data?.meta.page ?? list.page}
+          pageSize={query.data?.meta.size ?? list.pageSize}
           totalPages={query.data?.meta.totalPages ?? 0}
           totalElements={query.data?.meta.totalElements ?? 0}
-          onPageChange={setPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size)
-            setPage(0)
-          }}
+          onPageChange={list.setPage}
+          onPageSizeChange={list.setPageSize}
           getRowId={(row) => row.id}
           onRowClick={(row) => open('view', row)}
           sorting={{
-            value: sort,
+            value: list.sort,
             columns: ['name', 'code', 'status'],
-            onChange: (next) => {
-              setSort(next)
-              setPage(0)
-            },
+            onChange: (next) => list.setSort(next),
           }}
           selection={
             canSelect
@@ -385,56 +355,33 @@ export default function DepartmentsPage() {
         ) : null}
       </AppDrawer>
 
-      <AppDrawer
+      <BulkEditDrawer
         opened={bulkEdit}
-        onClose={() => {
-          if (!busy) setBulkEdit(false)
-        }}
+        busy={busy}
+        errors={bulkErrors}
         title={`Edit ${selection.selectedRows.length} ${selection.selectedRows.length === 1 ? 'department' : 'departments'}`}
+        onClose={() => setBulkEdit(false)}
       >
-        {bulkErrors.length > 0 ? (
-          <Stack gap={4} mb="md">
-            {bulkErrors.map((line) => (
-              <Text key={line} size="sm" c="red">
-                {line}
-              </Text>
-            ))}
-          </Stack>
-        ) : null}
-        {bulkEdit ? (
-          <DepartmentBulkForm
-            count={selection.selectedRows.length}
-            onCancel={() => setBulkEdit(false)}
-            onSubmit={applyBulkEdit}
-          />
-        ) : null}
-      </AppDrawer>
+        <DepartmentBulkForm
+          count={selection.selectedRows.length}
+          onCancel={() => setBulkEdit(false)}
+          onSubmit={applyBulkEdit}
+        />
+      </BulkEditDrawer>
 
-      <AppDrawer
+      <ConfirmBulkDrawer
         opened={deleteOpened}
-        onClose={() => {
-          if (!busy) setDeleteVisible(false)
-        }}
-        onExitTransitionEnd={clearDeleteAfterClose}
         title={confirmation.title}
-      >
-        <Stack>
-          <Text size="sm">{confirmation.body}</Text>
-          {deleteErrors.map((line) => (
-            <Text key={line} size="sm" c="red">
-              {line}
-            </Text>
-          ))}
-          <Group justify="flex-end">
-            <Button variant="default" disabled={busy} onClick={() => setDeleteVisible(false)}>
-              Cancel
-            </Button>
-            <Button color="red" loading={busy} onClick={() => void confirmDelete()}>
-              {pendingDelete.length === 1 ? 'Delete department' : `Delete ${pendingDelete.length} departments`}
-            </Button>
-          </Group>
-        </Stack>
-      </AppDrawer>
+        body={confirmation.body}
+        errors={deleteErrors}
+        busy={busy}
+        confirmLabel={
+          pendingDelete.length === 1 ? 'Delete department' : `Delete ${pendingDelete.length} departments`
+        }
+        onClose={() => setDeleteVisible(false)}
+        onConfirm={() => void confirmDelete()}
+        onExitTransitionEnd={clearDeleteAfterClose}
+      />
     </>
   )
 }

@@ -1,18 +1,18 @@
 import { Button, Group, Select, Stack, Text, TextInput } from '@mantine/core'
 import { useForm, useStore } from '@tanstack/react-form'
 import { useMemo } from 'react'
-import { useAuth } from '../../app/providers/AuthProvider'
-import { fullName } from '../../utils/format'
-import { fieldError } from '../../utils/fieldError'
+import { useAuth } from '@/app/providers/AuthProvider'
 import {
   useDepartmentsQuery,
   useLocationsQuery,
   usePositionsQuery,
   useTeamsQuery,
-} from '../organization/hooks'
-import { activeDepartmentOptions, activePositionOptions } from '../organization/structure'
-import { useEmployeesQuery } from './hooks'
-import { employeeBulkSchema, type EmployeeBulkValues } from './schemas'
+} from '@/features/organization/hooks'
+import { activeDepartmentOptions, activePositionOptions } from '@/features/organization/structure'
+import { fieldError } from '@/utils/fieldError'
+import { fullName } from '@/utils/format'
+import { useEmployeesQuery } from '../hooks'
+import { employeeBulkSchema, type EmployeeBulkValues } from '../schemas'
 
 interface EmployeeBulkFormProps {
   count: number

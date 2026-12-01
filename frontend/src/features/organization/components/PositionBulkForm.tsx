@@ -1,11 +1,11 @@
 import { Button, Group, Select, Stack, Text, TextInput } from '@mantine/core'
 import { useForm, useStore } from '@tanstack/react-form'
 import { useMemo } from 'react'
-import { useAuth } from '../../app/providers/AuthProvider'
-import { useDepartmentsQuery } from './hooks'
-import { positionBulkSchema, type PositionBulkValues } from './schemas'
-import { fieldError } from '../../utils/fieldError'
-import { activeDepartmentOptions, orgUnitStatusOptions } from './structure'
+import { useAuth } from '@/app/providers/AuthProvider'
+import { fieldError } from '@/utils/fieldError'
+import { useDepartmentsQuery } from '../hooks'
+import { positionBulkSchema, type PositionBulkValues } from '../schemas'
+import { activeDepartmentOptions, orgUnitStatusOptions } from '../structure'
 
 interface PositionBulkFormProps {
   count: number

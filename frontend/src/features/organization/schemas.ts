@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ORG_UNIT_STATUSES } from '../../types/organization'
+import { ORG_UNIT_STATUSES } from './types'
 
 export const organizationFormSchema = z
   .object({

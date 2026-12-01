@@ -1,5 +1,5 @@
-import { api } from '../../services/apiClient'
-import type { ApiResponse, PageResponse } from '../../types/api'
+import { api } from '@/services/apiClient'
+import type { ApiResponse, PageResponse } from '@/types/api'
 import type {
   Department,
   DepartmentWrite,
@@ -10,8 +10,8 @@ import type {
   Position,
   PositionWrite,
   Team,
-} from '../../types/organization'
-import { toSearchParams } from '../../utils/queryParams'
+} from './types'
+import { toSearchParams } from '@/utils/queryParams'
 import type { DepartmentListFilters, PositionListFilters } from './structure'
 
 function unwrap<T>(response: ApiResponse<T> | T): T {

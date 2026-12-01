@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { EMPLOYEE_STATUSES } from '../../types/employee'
+import { EMPLOYEE_STATUSES } from './types'
 
 export const employeeFormSchema = z.object({
   employeeNumber: z.string().min(1, 'Employee number is required'),

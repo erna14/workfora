@@ -32,12 +32,9 @@ export function AppShellLayout() {
             <Title order={4} c={isDark ? 'brand.3' : 'brand.7'} visibleFrom="sm">
               Workfora
             </Title>
-            <TextInput
-              placeholder="Search people, teams…"
-              leftSection={<Search size={16} />}
-              w={320}
-              visibleFrom="md"
-              radius="md"
+            <TextInput 
+              placeholder="Search people, teams…" leftSection={<Search size={16} />}
+              w={320} visibleFrom="md" radius="md"
             />
           </Group>
 
@@ -46,12 +43,8 @@ export function AppShellLayout() {
             {hasPermission('notification:read') ? (
               <Tooltip label="Notifications">
                 <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  size="lg"
-                  component={Link}
-                  to="/notifications"
-                  aria-label="Notifications"
+                  variant="subtle" color="gray" size="lg" component={Link} 
+                  to="/notifications" aria-label="Notifications"
                 >
                   <Bell size={18} />
                 </ActionIcon>

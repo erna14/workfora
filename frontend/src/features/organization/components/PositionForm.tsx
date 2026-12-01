@@ -1,12 +1,12 @@
 import { Button, Group, Select, Stack, Textarea, TextInput } from '@mantine/core'
 import { useForm, useStore } from '@tanstack/react-form'
 import { useEffect, useRef } from 'react'
-import { useAuth } from '../../app/providers/AuthProvider'
-import type { Position } from '../../types/organization'
-import { useDepartmentsQuery } from './hooks'
-import { positionFormSchema, type PositionFormValues } from './schemas'
-import { fieldError } from '../../utils/fieldError'
-import { activeDepartmentOptions, orgUnitStatusOptions, resolveDepartmentSelection } from './structure'
+import { useAuth } from '@/app/providers/AuthProvider'
+import { fieldError } from '@/utils/fieldError'
+import { useDepartmentsQuery } from '../hooks'
+import { positionFormSchema, type PositionFormValues } from '../schemas'
+import { activeDepartmentOptions, orgUnitStatusOptions, resolveDepartmentSelection } from '../structure'
+import type { Position } from '../types'
 
 interface PositionFormProps {
   position?: Position | null

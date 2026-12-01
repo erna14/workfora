@@ -1,9 +1,9 @@
 import { Paper } from '@mantine/core'
 import { useNavigate } from 'react-router'
-import { PageHeader } from '../../components/ui/PageHeader'
-import { EmployeeForm } from './EmployeeForm'
-import { useCreateEmployeeMutation } from './hooks'
-import type { EmployeeFormValues } from './schemas'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { EmployeeForm } from '../components/EmployeeForm'
+import { useCreateEmployeeMutation } from '../hooks'
+import type { EmployeeFormValues } from '../schemas'
 
 export default function EmployeeCreatePage() {
   const navigate = useNavigate()
@@ -11,10 +11,7 @@ export default function EmployeeCreatePage() {
 
   return (
     <>
-      <PageHeader
-        title="Add employee"
-        description="Create a new employee record"
-      />
+      <PageHeader title="Add employee" description="Create a new employee record" />
       <Paper withBorder p="lg">
         <EmployeeForm
           submitLabel="Create employee"

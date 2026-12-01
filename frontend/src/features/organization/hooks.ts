@@ -1,9 +1,9 @@
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
-import { useAuth } from '../../app/providers/AuthProvider'
-import type { DepartmentWrite, OrganizationWrite, OrgUnitStatus, PositionWrite } from '../../types/organization'
-import { errorMessage } from '../../utils/format'
+import { useAuth } from '@/app/providers/AuthProvider'
+import type { DepartmentWrite, OrganizationWrite, OrgUnitStatus, PositionWrite } from './types'
+import { errorMessage } from '@/utils/format'
 import {
   createDepartment,
   createPosition,

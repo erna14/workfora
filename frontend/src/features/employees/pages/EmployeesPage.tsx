@@ -1,40 +1,44 @@
-import { Button, Group, Select, Stack, Text, TextInput } from '@mantine/core'
+import { Button, Group, Select, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { Link, useNavigate } from 'react-router'
 import { Plus, Search } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
-import { useAuth } from '../../app/providers/AuthProvider'
-import { StatusBadge } from '../../components/shared/StatusBadge'
-import { UserAvatar } from '../../components/shared/UserAvatar'
-import { AppDrawer } from '../../components/ui/AppDrawer'
-import { createDataTableHelper, DataTable } from '../../components/ui/DataTable'
-import { PageHeader } from '../../components/ui/PageHeader'
-import { QueryState } from '../../components/ui/QueryState'
-import { TableBulkActions } from '../../components/ui/TableBulkActions'
-import { TableFilterActions } from '../../components/ui/TableFilterActions'
-import { TableRowActions } from '../../components/ui/TableRowActions'
-import { TableToolbar } from '../../components/ui/TableToolbar'
-import { useDrawerList } from '../../components/ui/useDrawerList'
-import { useRowSelection } from '../../components/ui/useRowSelection'
-import { useDebouncedValue } from '../../hooks/useDebouncedValue'
-import { EMPLOYEE_STATUSES, type EmployeeListItem } from '../../types/employee'
-import { errorMessage, formatDate, fullName } from '../../utils/format'
-import { useDepartmentsQuery } from '../organization/hooks'
-import { EmployeeBulkForm } from './EmployeeBulkForm'
+import { useAuth } from '@/app/providers/AuthProvider'
+import {
+  BulkEditDrawer,
+  ConfirmBulkDrawer,
+  createDataTableHelper,
+  DataTable,
+  TableBulkActions,
+  TableFilterActions,
+  TableRowActions,
+  TableToolbar,
+  useDrawerList,
+  usePagedListState,
+  useRowSelection,
+} from '@/components/list'
+import { StatusBadge } from '@/components/shared/StatusBadge'
+import { UserAvatar } from '@/components/shared/UserAvatar'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { QueryState } from '@/components/ui/QueryState'
+import { errorMessage, formatDate, fullName } from '@/utils/format'
+import { useDepartmentsQuery } from '@/features/organization/hooks'
+import { EmployeeBulkForm } from '../components/EmployeeBulkForm'
 import {
   useActivateEmployeeMutation,
   useBulkDeactivateEmployeesMutation,
   useBulkUpdateEmployeesMutation,
   useDeactivateEmployeeMutation,
   useEmployeesQuery,
-} from './hooks'
-import type { EmployeeBulkValues } from './schemas'
+} from '../hooks'
+import type { EmployeeBulkValues } from '../schemas'
 import {
   bulkOutcomeNotice,
   deactivateConfirmation,
   employeeBulkPatch,
   employeeLabel,
-} from './structure'
+} from '../structure'
+import { EMPLOYEE_STATUSES, type EmployeeListItem } from '../types'
 
 const helper = createDataTableHelper<EmployeeListItem>()
 
@@ -43,12 +47,8 @@ export default function EmployeesPage() {
   const { hasPermission } = useAuth()
   const canWrite = hasPermission('employee:write')
 
-  const [page, setPage] = useState(0)
-  const [pageSize, setPageSize] = useState(20)
-  const [search, setSearch] = useState('')
-  const [status, setStatus] = useState<string | null>(null)
+  const list = usePagedListState()
   const [departmentId, setDepartmentId] = useState<string | null>(null)
-  const [debouncedSearch] = useDebouncedValue(search, 300)
   const [bulkEdit, setBulkEdit] = useState(false)
   const [bulkErrors, setBulkErrors] = useState<string[]>([])
   const {
@@ -64,10 +64,10 @@ export default function EmployeesPage() {
 
   const departments = useDepartmentsQuery()
   const query = useEmployeesQuery({
-    page,
-    size: pageSize,
-    search: debouncedSearch || undefined,
-    status: (status as EmployeeListItem['status'] | null) || undefined,
+    page: list.page,
+    size: list.pageSize,
+    search: list.debouncedSearch || undefined,
+    status: (list.status as EmployeeListItem['status'] | null) || undefined,
     departmentId: departmentId || undefined,
   })
 
@@ -220,7 +220,7 @@ export default function EmployeesPage() {
   }
 
   const confirmation = deactivateConfirmation(pendingDelete.map((employee) => employeeLabel(employee)))
-  const filtersDirty = search !== '' || status !== null || departmentId !== null
+  const filtersDirty = list.filtersDirty || departmentId !== null
   const selectableForDeactivate = selection.selectedRows.filter((employee) => employee.status === 'ACTIVE')
 
   return (
@@ -244,21 +244,15 @@ export default function EmployeesPage() {
             <TextInput
               placeholder="Search by name, email, or ID"
               leftSection={<Search size={16} />}
-              value={search}
-              onChange={(event) => {
-                setSearch(event.currentTarget.value)
-                setPage(0)
-              }}
+              value={list.search}
+              onChange={(event) => list.setSearch(event.currentTarget.value)}
             />
             <Select
               placeholder="Status"
               clearable
               data={[...EMPLOYEE_STATUSES]}
-              value={status}
-              onChange={(value) => {
-                setStatus(value)
-                setPage(0)
-              }}
+              value={list.status}
+              onChange={(value) => list.setStatus(value)}
             />
             <Select
               placeholder="Department"
@@ -268,7 +262,7 @@ export default function EmployeesPage() {
               value={departmentId}
               onChange={(value) => {
                 setDepartmentId(value)
-                setPage(0)
+                list.setPage(0)
               }}
             />
           </>
@@ -280,10 +274,8 @@ export default function EmployeesPage() {
               refreshing={query.isFetching}
               onRefresh={() => void query.refetch()}
               onClear={() => {
-                setSearch('')
-                setStatus(null)
+                list.clearFilters()
                 setDepartmentId(null)
-                setPage(0)
               }}
             />
             {canWrite ? (
@@ -324,15 +316,12 @@ export default function EmployeesPage() {
         <DataTable
           data={tableRows}
           columns={columns}
-          page={query.data?.meta.page ?? page}
-          pageSize={query.data?.meta.size ?? pageSize}
+          page={query.data?.meta.page ?? list.page}
+          pageSize={query.data?.meta.size ?? list.pageSize}
           totalPages={query.data?.meta.totalPages ?? 0}
           totalElements={query.data?.meta.totalElements ?? 0}
-          onPageChange={setPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size)
-            setPage(0)
-          }}
+          onPageChange={list.setPage}
+          onPageSizeChange={list.setPageSize}
           getRowId={(row) => row.id}
           onRowClick={(row) => openProfile(row)}
           selection={
@@ -347,56 +336,35 @@ export default function EmployeesPage() {
         />
       </QueryState>
 
-      <AppDrawer
+      <BulkEditDrawer
         opened={bulkEdit}
-        onClose={() => {
-          if (!busy) setBulkEdit(false)
-        }}
+        busy={busy}
+        errors={bulkErrors}
         title={`Edit ${selection.selectedRows.length} ${selection.selectedRows.length === 1 ? 'employee' : 'employees'}`}
+        onClose={() => setBulkEdit(false)}
       >
-        {bulkErrors.length > 0 ? (
-          <Stack gap={4} mb="md">
-            {bulkErrors.map((line) => (
-              <Text key={line} size="sm" c="red">
-                {line}
-              </Text>
-            ))}
-          </Stack>
-        ) : null}
-        {bulkEdit ? (
-          <EmployeeBulkForm
-            count={selection.selectedRows.length}
-            onCancel={() => setBulkEdit(false)}
-            onSubmit={applyBulkEdit}
-          />
-        ) : null}
-      </AppDrawer>
+        <EmployeeBulkForm
+          count={selection.selectedRows.length}
+          onCancel={() => setBulkEdit(false)}
+          onSubmit={applyBulkEdit}
+        />
+      </BulkEditDrawer>
 
-      <AppDrawer
+      <ConfirmBulkDrawer
         opened={deleteOpened}
-        onClose={() => {
-          if (!busy) setDeleteVisible(false)
-        }}
-        onExitTransitionEnd={clearDeleteAfterClose}
         title={confirmation.title}
-      >
-        <Stack>
-          <Text size="sm">{confirmation.body}</Text>
-          {deleteErrors.map((line) => (
-            <Text key={line} size="sm" c="red">
-              {line}
-            </Text>
-          ))}
-          <Group justify="flex-end">
-            <Button variant="default" disabled={busy} onClick={() => setDeleteVisible(false)}>
-              Cancel
-            </Button>
-            <Button color="red" loading={busy} onClick={() => void confirmDeactivate()}>
-              {pendingDelete.length === 1 ? 'Deactivate employee' : `Deactivate ${pendingDelete.length} employees`}
-            </Button>
-          </Group>
-        </Stack>
-      </AppDrawer>
+        body={confirmation.body}
+        errors={deleteErrors}
+        busy={busy}
+        confirmLabel={
+          pendingDelete.length === 1
+            ? 'Deactivate employee'
+            : `Deactivate ${pendingDelete.length} employees`
+        }
+        onClose={() => setDeleteVisible(false)}
+        onConfirm={() => void confirmDeactivate()}
+        onExitTransitionEnd={clearDeleteAfterClose}
+      />
     </>
   )
 }

@@ -1,12 +1,21 @@
 import { Button, Group, Select, SimpleGrid, Stack, TextInput } from '@mantine/core'
 import { useForm, useStore } from '@tanstack/react-form'
 import { useEffect } from 'react'
-import { useAuth } from '../../app/providers/AuthProvider'
-import { EMPLOYEE_STATUSES, type EmployeeDetail } from '../../types/employee'
-import { useDepartmentsQuery, useLocationsQuery, usePositionsQuery, useTeamsQuery } from '../organization/hooks'
-import { activeDepartmentOptions, activePositionOptions, resolveDepartmentSelection } from '../organization/structure'
-import { fieldError } from '../../utils/fieldError'
-import { employeeFormSchema, type EmployeeFormValues } from './schemas'
+import { useAuth } from '@/app/providers/AuthProvider'
+import {
+  useDepartmentsQuery,
+  useLocationsQuery,
+  usePositionsQuery,
+  useTeamsQuery,
+} from '@/features/organization/hooks'
+import {
+  activeDepartmentOptions,
+  activePositionOptions,
+  resolveDepartmentSelection,
+} from '@/features/organization/structure'
+import { fieldError } from '@/utils/fieldError'
+import { employeeFormSchema, type EmployeeFormValues } from '../schemas'
+import { EMPLOYEE_STATUSES, type EmployeeDetail } from '../types'
 
 interface EmployeeFormProps {
   initialValues?: Partial<EmployeeFormValues>
