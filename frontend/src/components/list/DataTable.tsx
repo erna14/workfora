@@ -81,14 +81,14 @@ export function DataTable<TData extends object>({
 
   if (stableData.length === 0) {
     return (
-      <Paper withBorder p="md">
+      <Paper withBorder p="md" style={{ overflow: 'hidden' }}>
         <EmptyState title={emptyTitle} description={emptyDescription} />
       </Paper>
     )
   }
 
   return (
-    <Paper withBorder>
+    <Paper withBorder style={{ overflow: 'hidden' }}>
       <Table.ScrollContainer minWidth={720}>
         <Table>
           <Table.Thead>

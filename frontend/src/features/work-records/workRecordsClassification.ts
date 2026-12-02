@@ -1,4 +1,4 @@
-import type { AttendanceRecord } from './types'
+import type { AttendanceRecord } from '@/features/attendance/types'
 
 export const HALF_DAY_SECONDS = 4 * 60 * 60
 

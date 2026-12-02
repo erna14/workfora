@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { PageHeader } from '../../components/ui/PageHeader'
-import { useAuth } from '../../app/providers/AuthProvider'
-import { AttendanceWidget } from './AttendanceWidget'
-import { MyAttendanceHistory } from './MyAttendanceHistory'
-import { useAttendanceHistoryQuery } from './hooks'
+import { useAuth } from '@/app/providers/AuthProvider'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { AttendanceWidget } from '../components/AttendanceWidget'
+import { MyAttendanceHistory } from '../components/MyAttendanceHistory'
+import { useAttendanceHistoryQuery } from '../hooks'
 import classes from './AttendancePage.module.css'
 
 export default function AttendancePage() {

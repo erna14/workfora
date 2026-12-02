@@ -13,10 +13,10 @@ import {
 import { PageHeader } from '@/components/ui/PageHeader'
 import { QueryState } from '@/components/ui/QueryState'
 import { formatDateTime } from '@/utils/format'
-import { AssetHistoryPanel } from './AssetHistoryPanel'
-import { useAssetHistoryFeedQuery, useAssetHistoryQuery } from './hooks'
-import { historyDetail, historyTitle } from './structure'
-import type { Asset, HistoryFeedItem } from './types'
+import { AssetHistoryPanel } from '../components/AssetHistoryPanel'
+import { useAssetHistoryFeedQuery, useAssetHistoryQuery } from '../hooks'
+import { historyDetail, historyTitle } from '../structure'
+import type { Asset, HistoryFeedItem } from '../types'
 
 const PAGE_SIZE = 20
 const helper = createDataTableHelper<HistoryFeedItem>()
@@ -133,7 +133,7 @@ export default function AssetHistoryPage() {
       <>
         <PageHeader
           title={record ? record.assetName : 'Asset history'}
-          description={record ? `${record.assetTag} · full lifecycle` : 'Assignment changes and edits for company equipment.'}
+          description={record ? `${record.assetTag} · Full lifecycle` : 'Assignment changes and edits for company equipment.'}
           actions={
             <Button variant="default" onClick={showAll}>
               All history

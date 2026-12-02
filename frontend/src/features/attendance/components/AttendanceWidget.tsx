@@ -1,15 +1,15 @@
 import { Button, Text } from '@mantine/core'
 import { Coffee, LogIn, LogOut } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { formatDateTime } from '../../utils/format'
+import { formatDateTime } from '@/utils/format'
 import {
   useAttendanceTodayQuery,
   useCheckInMutation,
   useCheckOutMutation,
   useEndBreakMutation,
   useStartBreakMutation,
-} from './hooks'
-import { computeLiveElapsed, formatDuration, isActiveSession } from './utils'
+} from '../hooks'
+import { computeLiveElapsed, formatDuration, isActiveSession } from '../utils'
 import classes from './AttendanceWidget.module.css'
 
 function compactLabel(state: string | undefined): string {

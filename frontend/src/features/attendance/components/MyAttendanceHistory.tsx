@@ -1,7 +1,7 @@
 import { Button, Text, TextInput } from '@mantine/core'
-import { QueryState } from '../../components/ui/QueryState'
-import type { AttendanceRecord } from './types'
-import classes from './AttendancePage.module.css'
+import { QueryState } from '@/components/ui/QueryState'
+import type { AttendanceRecord } from '../types'
+import classes from '../pages/AttendancePage.module.css'
 
 interface MyAttendanceHistoryProps {
   rows: AttendanceRecord[]

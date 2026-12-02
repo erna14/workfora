@@ -1,0 +1,193 @@
+.page{
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 1120px;
+}
+
+.filters{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.history{
+  border: 1px solid var(--workfora-border);
+  border-radius: 10px;
+  background: var(--workfora-surface);
+  overflow: hidden;
+}
+
+.historyHead{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--workfora-border);
+  flex-wrap: wrap;
+}
+
+.historyTitle{
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.historyHint{
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.dayList{
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.day{
+  display: grid;
+  grid-template-columns: 7.5rem minmax(9rem, 1.15fr) auto minmax(8rem, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--workfora-border);
+}
+
+.day:last-child{
+  border-bottom: none;
+}
+
+.dayDate{
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.weekday{
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mantine-color-dimmed);
+}
+
+.dayLabel{
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.span{
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.spanTimes{
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.arrow{
+  margin: 0 0.35rem;
+  color: var(--mantine-color-dimmed);
+  font-weight: 500;
+}
+
+.spanMeta{
+  font-size: 0.72rem;
+  color: var(--mantine-color-dimmed);
+  font-variant-numeric: tabular-nums;
+}
+
+.net{
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dayStatus{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem;
+}
+
+.pill,
+.note{
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pillIdle{
+  background: var(--mantine-color-gray-light);
+  color: var(--mantine-color-gray-light-color);
+}
+
+.pillWorking{
+  background: var(--mantine-color-teal-light);
+  color: var(--mantine-color-teal-light-color);
+}
+
+.pillBreak{
+  background: var(--mantine-color-yellow-light);
+  color: var(--mantine-color-yellow-light-color);
+}
+
+.pillDone{
+  background: var(--mantine-color-blue-light);
+  color: var(--mantine-color-blue-light-color);
+}
+
+.pillMissing{
+  background: var(--mantine-color-red-light);
+  color: var(--mantine-color-red-light-color);
+}
+
+.note{
+  background: var(--mantine-color-yellow-light);
+  color: var(--mantine-color-yellow-light-color);
+}
+
+.pagination{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.history .pagination{
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--workfora-border);
+}
+
+.pageButtons{
+  display: flex;
+  gap: 0.4rem;
+}
+
+@media (max-width: 720px) {
+  .day {
+    grid-template-columns: 1fr auto;
+  }
+
+  .span {
+    grid-column: 1 / -1;
+  }
+
+  .dayStatus {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}

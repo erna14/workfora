@@ -1,6 +1,6 @@
 import { Button, Group, MultiSelect, Select, TextInput } from '@mantine/core'
 import { Search, X } from 'lucide-react'
-import { ATTENDANCE_STATUS_FILTERS, type AttendanceFilterStatus } from './workRecordsClassification'
+import { ATTENDANCE_STATUS_FILTERS, type AttendanceFilterStatus } from '../workRecordsClassification'
 
 export interface WorkRecordsFilterState {
   search: string

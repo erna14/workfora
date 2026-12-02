@@ -1,7 +1,7 @@
 import { Button, Group, Stack, Text, Textarea, TextInput } from '@mantine/core'
 import { useEffect, useState } from 'react'
-import { AppDrawer } from '../../components/ui/AppDrawer'
-import { ApiError } from '../../types/api'
+import { AppDrawer } from '@/components/ui/AppDrawer'
+import { ApiError } from '@/types/api'
 import {
   createHoliday,
   deleteHoliday,
@@ -9,7 +9,7 @@ import {
   updateHoliday,
   type HolidayFormValues,
   type HolidayItem,
-} from './workRecordsHolidays'
+} from '../workRecordsHolidays'
 
 interface HolidayManageDrawerProps {
   opened: boolean

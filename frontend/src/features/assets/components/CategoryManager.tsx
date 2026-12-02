@@ -2,9 +2,9 @@ import { ActionIcon, Button, Group, Stack, Text, Textarea, TextInput, Tooltip } 
 import { useForm } from '@tanstack/react-form'
 import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { fieldError } from '../../utils/fieldError'
-import { categoryFormSchema, type CategoryFormValues } from './schemas'
-import type { AssetCategory } from './types'
+import { fieldError } from '@/utils/fieldError'
+import { categoryFormSchema, type CategoryFormValues } from '../schemas'
+import type { AssetCategory } from '../types'
 
 interface CategoryManagerProps {
   categories: AssetCategory[]

@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { api } from '../../services/apiClient'
-import type { ApiResponse, PageResponse } from '../../types/api'
+import { api } from '@/services/apiClient'
+import type { ApiResponse, PageResponse } from '@/types/api'
 
 export interface HolidayItem {
   id: string

@@ -1,7 +1,7 @@
 import { Group, Paper, SimpleGrid, Text, ThemeIcon } from '@mantine/core'
 import { Banknote, Package, PackageCheck, UserCheck } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { formatPurchaseCost, type AssetPageSummary } from './structure'
+import { formatPurchaseCost, type AssetPageSummary } from '../structure'
 
 export function AssetSummaryCards({
   totalElements,

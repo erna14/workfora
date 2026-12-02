@@ -1,11 +1,11 @@
 import { Button, Group, Select, Stack, Text, Textarea, TextInput } from '@mantine/core'
 import { useForm } from '@tanstack/react-form'
 import { useMemo, useState } from 'react'
-import { useDebouncedValue } from '../../hooks/useDebouncedValue'
-import { fieldError } from '../../utils/fieldError'
-import { fullName } from '../../utils/format'
-import { useEmployeesQuery } from '../employees/hooks'
-import { assignAssetSchema, type AssignAssetValues } from './schemas'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { fieldError } from '@/utils/fieldError'
+import { fullName } from '@/utils/format'
+import { useEmployeesQuery } from '@/features/employees/hooks'
+import { assignAssetSchema, type AssignAssetValues } from '../schemas'
 
 interface AssignAssetFormProps {
   assetName: string

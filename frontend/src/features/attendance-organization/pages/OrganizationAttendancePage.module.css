@@ -1,0 +1,344 @@
+.page{
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 1120px;
+}
+
+.filters{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.history{
+  border: 1px solid var(--workfora-border);
+  border-radius: 10px;
+  background: var(--workfora-surface);
+  overflow: hidden;
+}
+
+.historyHead{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--workfora-border);
+  flex-wrap: wrap;
+}
+
+.historyTitle{
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.historyHint{
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.dayList{
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dayDate{
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.weekday{
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mantine-color-dimmed);
+}
+
+.dayLabel{
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.span{
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.spanTimes{
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.arrow{
+  margin: 0 0.35rem;
+  color: var(--mantine-color-dimmed);
+  font-weight: 500;
+}
+
+.spanMeta{
+  font-size: 0.72rem;
+  color: var(--mantine-color-dimmed);
+  font-variant-numeric: tabular-nums;
+}
+
+.net{
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dayStatus{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem;
+}
+
+.pill,
+.note{
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pillIdle{
+  background: var(--mantine-color-gray-light);
+  color: var(--mantine-color-gray-light-color);
+}
+
+.pillWorking{
+  background: var(--mantine-color-teal-light);
+  color: var(--mantine-color-teal-light-color);
+}
+
+.pillBreak{
+  background: var(--mantine-color-yellow-light);
+  color: var(--mantine-color-yellow-light-color);
+}
+
+.pillDone{
+  background: var(--mantine-color-blue-light);
+  color: var(--mantine-color-blue-light-color);
+}
+
+.pillMissing{
+  background: var(--mantine-color-red-light);
+  color: var(--mantine-color-red-light-color);
+}
+
+.note{
+  background: var(--mantine-color-yellow-light);
+  color: var(--mantine-color-yellow-light-color);
+}
+
+.todayStrip{
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid var(--workfora-border);
+  border-radius: 12px;
+  background: var(--workfora-surface);
+  padding: 0.75rem 0.85rem 0.75rem 1rem;
+}
+
+.todayLead{
+  min-width: 6.5rem;
+  padding-right: 1rem;
+  border-right: 1px solid var(--workfora-border);
+}
+
+.todayEyebrow{
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mantine-color-dimmed);
+}
+
+.todayDate{
+  margin: 0.2rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.todayStats{
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-width: 0;
+  border: 1px solid var(--workfora-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.todayStat{
+  min-width: 0;
+  padding: 0.45rem 0.75rem;
+}
+
+.todayStat + .todayStat{
+  border-left: 1px solid var(--workfora-border);
+}
+
+.todayStatLabel{
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mantine-color-dimmed);
+}
+
+.todayDot{
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dotWorking{
+  background: var(--mantine-color-teal-6);
+}
+
+.dotBreak{
+  background: var(--mantine-color-yellow-6);
+}
+
+.dotDone{
+  background: var(--mantine-color-blue-6);
+}
+
+.dotLate{
+  background: var(--mantine-color-orange-6);
+}
+
+.dotMissing{
+  background: var(--mantine-color-red-6);
+}
+
+.todayStatValue{
+  margin: 0.12rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.orgRow{
+  display: grid;
+  grid-template-columns: minmax(9.5rem, 1.2fr) 6.5rem minmax(8.5rem, 1fr) auto minmax(7.5rem, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--workfora-border);
+}
+
+.orgRow:last-child{
+  border-bottom: none;
+}
+
+.person{
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.avatar{
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: var(--mantine-color-blue-filled);
+  color: white;
+}
+
+.personName{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.pagination{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.history .pagination{
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--workfora-border);
+}
+
+.pageButtons{
+  display: flex;
+  gap: 0.4rem;
+}
+
+@media (max-width: 860px) {
+  .todayStrip {
+    grid-template-columns: 1fr;
+  }
+
+  .todayLead {
+    border-right: none;
+    padding-right: 0;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--workfora-border);
+  }
+
+  .todayStats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .todayStat:nth-child(4) {
+    border-left: none;
+  }
+
+  .todayStat:nth-child(n + 4) {
+    border-top: 1px solid var(--workfora-border);
+  }
+}
+
+@media (max-width: 720px) {
+  .orgRow {
+    grid-template-columns: 1fr auto;
+  }
+
+  .orgRow .span,
+  .orgRow .dayStatus {
+    grid-column: 1 / -1;
+  }
+
+  .orgRow .dayStatus {
+    justify-content: flex-start;
+  }
+}

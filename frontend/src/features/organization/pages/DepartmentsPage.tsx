@@ -1,4 +1,4 @@
-import { Button, Group, Select, Stack, Text, TextInput } from '@mantine/core'
+import { Button, Select, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { Plus, Search } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
@@ -21,8 +21,9 @@ import { StatusBadge } from '@/components/shared/StatusBadge'
 import { AppDrawer } from '@/components/ui/AppDrawer'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { QueryState } from '@/components/ui/QueryState'
-import { errorMessage, formatDateTime } from '@/utils/format'
+import { errorMessage } from '@/utils/format'
 import { DepartmentBulkForm } from '../components/DepartmentBulkForm'
+import { DepartmentDetailsView } from '../components/DepartmentDetailsView'
 import { DepartmentForm } from '../components/DepartmentForm'
 import {
   useBulkDeleteDepartmentsMutation,
@@ -329,29 +330,13 @@ export default function DepartmentsPage() {
         />
       </AppDrawer>
 
-      <AppDrawer opened={mode === 'view' && selected != null} onClose={close} title={selected?.name ?? 'Department'}>
+      <AppDrawer opened={mode === 'view' && selected != null} onClose={close} title="Department details">
         {selected ? (
-          <Stack gap="xs">
-            <Text size="sm">Code: {selected.code}</Text>
-            <Text size="sm">Head: {selected.managerName ?? '—'}</Text>
-            <Text size="sm">Employees: {selected.employeeCount}</Text>
-            <Text size="sm">Positions: {selected.positionCount}</Text>
-            <Group gap="xs">
-              <Text size="sm">Status:</Text>
-              <StatusBadge status={selected.status} />
-            </Group>
-            <Text size="sm">{selected.description || 'No description'}</Text>
-            <Text size="sm" c="dimmed">
-              Updated {formatDateTime(selected.updatedAt)}
-            </Text>
-            {canUpdate ? (
-              <Group justify="flex-end">
-                <Button variant="default" onClick={() => open('edit', selected)}>
-                  Edit
-                </Button>
-              </Group>
-            ) : null}
-          </Stack>
+          <DepartmentDetailsView
+            department={selected}
+            canUpdate={canUpdate}
+            onEdit={() => open('edit', selected)}
+          />
         ) : null}
       </AppDrawer>
 

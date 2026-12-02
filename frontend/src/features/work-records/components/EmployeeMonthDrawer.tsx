@@ -1,8 +1,8 @@
 import { Badge, Group, Stack, Table, Text } from '@mantine/core'
-import { AppDrawer } from '../../components/ui/AppDrawer'
+import { AppDrawer } from '@/components/ui/AppDrawer'
 import type { EmployeeListItem } from '@/features/employees/types'
-import type { AttendanceRecord } from './types'
-import classes from './AttendancePage.module.css'
+import type { AttendanceRecord } from '@/features/attendance/types'
+import classes from '../pages/WorkRecordsPage.module.css'
 import {
   attendanceFlags,
   cellLabel,
@@ -11,7 +11,7 @@ import {
   durationOrZero,
   statusName,
   type CellKind,
-} from './workRecordsClassification'
+} from '../workRecordsClassification'
 
 interface DayRow {
   day: string

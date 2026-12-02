@@ -2,21 +2,21 @@ import { ActionIcon, Button, Menu } from '@mantine/core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Download, Pause, Plus, Users } from 'lucide-react'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useAuth } from '../../app/providers/AuthProvider'
-import { PageHeader } from '../../components/ui/PageHeader'
-import { QueryState } from '../../components/ui/QueryState'
-import { useDebouncedValue } from '../../hooks/useDebouncedValue'
-import { api } from '../../services/apiClient'
-import type { PageResponse } from '../../types/api'
+import { useAuth } from '@/app/providers/AuthProvider'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { QueryState } from '@/components/ui/QueryState'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { api } from '@/services/apiClient'
+import type { PageResponse } from '@/types/api'
+import { fetchAdminAttendance } from '@/features/attendance/api'
+import type { AttendanceRecord } from '@/features/attendance/types'
 import type { EmployeeListItem } from '@/features/employees/types'
+import { useDepartmentsQuery, useTeamsQuery } from '@/features/organization/hooks'
 import { DayDetailDrawer } from './DayDetailDrawer'
 import { buildEmployeeMonthRows, EmployeeMonthDrawer } from './EmployeeMonthDrawer'
 import { HolidayManageDrawer } from './HolidayManageDrawer'
 import { WorkRecordsFilters, type WorkRecordsFilterState } from './WorkRecordsFilters'
-import { useDepartmentsQuery, useTeamsQuery } from '../organization/hooks'
-import { fetchAdminAttendance } from './api'
-import type { AttendanceRecord } from './types'
-import classes from './AttendancePage.module.css'
+import classes from '../pages/WorkRecordsPage.module.css'
 import {
   cellLabel,
   classifyDay,
@@ -32,9 +32,9 @@ import {
   weekdayShort,
   type AttendanceFilterStatus,
   type CellKind,
-} from './workRecordsClassification'
-import { downloadWorkRecords, type WorkRecordsFileKind } from './workRecordsExport'
-import { fetchHolidays, type HolidayItem } from './workRecordsHolidays'
+} from '../workRecordsClassification'
+import { downloadWorkRecords, type WorkRecordsFileKind } from '../workRecordsExport'
+import { fetchHolidays, type HolidayItem } from '../workRecordsHolidays'
 
 const ORG_WIDE_ROLES = ['SUPER_ADMIN', 'HR_ADMIN', 'HR_OFFICER', 'ORG_ADMIN'] as const
 const HOLIDAY_ADMIN_ROLES = ['SUPER_ADMIN', 'HR_ADMIN', 'ORG_ADMIN'] as const
@@ -726,4 +726,4 @@ export function OrganizationMonthBoard() {
   )
 }
 
-export { classifyDay } from './workRecordsClassification'
+export { classifyDay } from '../workRecordsClassification'

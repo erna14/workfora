@@ -139,6 +139,94 @@ export function historyDetail(event: AssetHistoryEvent, now = Date.now()): strin
   return ''
 }
 
+export function historyPersonLabel(event: Pick<AssetHistoryEvent, 'employeeName' | 'employeeNumber'>): string {
+  if (!event.employeeName) return 'Employee'
+  return event.employeeNumber ? `${event.employeeName} — ${event.employeeNumber}` : event.employeeName
+}
+
+export function historySubtitle(event: AssetHistoryEvent): string {
+  if (event.type === 'ASSIGNED' || event.type === 'RETURNED') {
+    return historyPersonLabel(event)
+  }
+  if (event.type === 'CREATED') {
+    return event.actorName ? `Created by ${event.actorName}` : 'Added to the inventory'
+  }
+  if (event.type === 'ARCHIVED') {
+    return event.actorName ? `Archived by ${event.actorName}` : 'Removed from the active inventory'
+  }
+  if (event.type === 'UPDATED') return ''
+  return historyDetail(event)
+}
+
+export function historyHeldBadge(event: AssetHistoryEvent, now = Date.now()): string | null {
+  if (event.type !== 'RETURNED' || !event.assignedAt) return null
+  const duration = assignmentDuration(event.assignedAt, event.returnedAt, now)
+  if (!duration) return null
+  if (duration === 'less than a minute') return 'Held under a minute'
+  return `Held ${duration}`
+}
+
+export function historyChangeValues(event: AssetHistoryEvent): { previous: string; next: string } | null {
+  if (event.type !== 'UPDATED') return null
+  return {
+    previous: shown(event.previousValue),
+    next: shown(event.newValue),
+  }
+}
+
+export function groupHistoryByDay(events: readonly AssetHistoryEvent[]): Array<{
+  key: string
+  label: string
+  events: AssetHistoryEvent[]
+}> {
+  const groups = new Map<string, { label: string; events: AssetHistoryEvent[] }>()
+  for (const event of events) {
+    const date = new Date(event.occurredAt)
+    if (Number.isNaN(date.getTime())) {
+      const key = event.occurredAt
+      const existing = groups.get(key)
+      if (existing) existing.events.push(event)
+      else groups.set(key, { label: event.occurredAt, events: [event] })
+      continue
+    }
+    const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+    const label = new Intl.DateTimeFormat(undefined, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    })
+      .format(date)
+      .toUpperCase()
+    const existing = groups.get(key)
+    if (existing) existing.events.push(event)
+    else groups.set(key, { label, events: [event] })
+  }
+  return [...groups.entries()].map(([key, group]) => ({ key, label: group.label, events: group.events }))
+}
+
+export function formatHistoryTime(value?: string | null): string {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(date)
+}
+
+export function formatHistorySince(value?: string | null): string {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  const day = new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(date)
+  const time = formatHistoryTime(value)
+  return `Since ${day} / ${time}`
+}
+
 function shown(value: string | null): string {
   return value == null || value === '' ? 'Empty' : value
 }

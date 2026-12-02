@@ -1,8 +1,8 @@
 import { Button, Group, Select, Stack, Textarea, TextInput } from '@mantine/core'
 import { useForm } from '@tanstack/react-form'
-import { fieldError } from '../../utils/fieldError'
-import { assetFormSchema, type AssetFormValues } from './schemas'
-import type { AssetCategory } from './types'
+import { fieldError } from '@/utils/fieldError'
+import { assetFormSchema, type AssetFormValues } from '../schemas'
+import type { AssetCategory } from '../types'
 
 interface AssetFormProps {
   categories: AssetCategory[]

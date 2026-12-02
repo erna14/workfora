@@ -1,9 +1,9 @@
 import { Text } from '@mantine/core'
-import { useAuth } from '../../app/providers/AuthProvider'
-import { canSeeNavItem, ORGANIZATION_ATTENDANCE_ROLES } from '../../app/layouts/navConfig'
-import { PageHeader } from '../../components/ui/PageHeader'
-import { OrganizationMonthBoard } from './OrganizationMonthBoard'
-import classes from './AttendancePage.module.css'
+import { useAuth } from '@/app/providers/AuthProvider'
+import { canSeeNavItem, ORGANIZATION_ATTENDANCE_ROLES } from '@/app/layouts/navConfig'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { OrganizationMonthBoard } from '../components/OrganizationMonthBoard'
+import classes from './WorkRecordsPage.module.css'
 
 export default function WorkRecordsPage() {
   const { hasPermission, hasRole } = useAuth()
