@@ -13,7 +13,6 @@ const VerifyEmailPage = lazy(() => import('../../features/auth/VerifyEmailPage')
 const DashboardPage = lazy(() => import('../../features/dashboard/DashboardPage'))
 const EmployeesPage = lazy(() => import('../../features/employees/pages/EmployeesPage'))
 const EmployeeProfilePage = lazy(() => import('../../features/employees/pages/EmployeeProfilePage'))
-const EmployeeCreatePage = lazy(() => import('../../features/employees/pages/EmployeeCreatePage'))
 const OrganizationPage = lazy(() => import('../../features/organization/pages/OrganizationPage'))
 const DepartmentsPage = lazy(() => import('../../features/organization/pages/DepartmentsPage'))
 const PositionsPage = lazy(() => import('../../features/organization/pages/PositionsPage'))
@@ -57,7 +56,6 @@ function page(node: ReactNode) {
 const appPages = [
   { index: true, element: page(<DashboardPage />) },
   { path: 'employees', element: page(<EmployeesPage />) },
-  { path: 'employees/new', element: page(<EmployeeCreatePage />) },
   { path: 'employees/:id', element: page(<EmployeeProfilePage />) },
   { path: 'organization', element: page(<OrganizationPage />) },
   { path: 'departments', element: page(<DepartmentsPage />) },

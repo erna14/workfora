@@ -1,6 +1,6 @@
-import { Button, Group, Select, SimpleGrid, Stack, TextInput } from '@mantine/core'
+import { Button, Select, TextInput } from '@mantine/core'
 import { useForm, useStore } from '@tanstack/react-form'
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useAuth } from '@/app/providers/AuthProvider'
 import {
   useDepartmentsQuery,
@@ -16,6 +16,7 @@ import {
 import { fieldError } from '@/utils/fieldError'
 import { employeeFormSchema, type EmployeeFormValues } from '../schemas'
 import { EMPLOYEE_STATUSES, type EmployeeDetail } from '../types'
+import classes from './EmployeeForm.module.css'
 
 interface EmployeeFormProps {
   initialValues?: Partial<EmployeeFormValues>
@@ -24,6 +25,11 @@ interface EmployeeFormProps {
   onSubmit: (values: EmployeeFormValues) => Promise<void>
   onCancel: () => void
 }
+
+const STATUS_OPTIONS = EMPLOYEE_STATUSES.map((status) => ({
+  value: status,
+  label: status.charAt(0) + status.slice(1).toLowerCase(),
+}))
 
 function toFormValues(employee?: EmployeeDetail, initial?: Partial<EmployeeFormValues>): EmployeeFormValues {
   return {
@@ -45,13 +51,16 @@ function toFormValues(employee?: EmployeeDetail, initial?: Partial<EmployeeFormV
   }
 }
 
-export function EmployeeForm({
-  initialValues,
-  employee,
-  submitLabel,
-  onSubmit,
-  onCancel,
-}: EmployeeFormProps) {
+function FormSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className={classes.section}>
+      <h3 className={classes.sectionTitle}>{title}</h3>
+      <div className={classes.grid}>{children}</div>
+    </section>
+  )
+}
+
+export function EmployeeForm({ initialValues, employee, submitLabel, onSubmit, onCancel }: EmployeeFormProps) {
   const organizationId = useAuth().user?.organizationId ?? null
   const departments = useDepartmentsQuery({ activeOnly: true })
   const teams = useTeamsQuery()
@@ -128,41 +137,21 @@ export function EmployeeForm({
 
   return (
     <form
+      className={classes.form}
+      noValidate
       onSubmit={(event) => {
         event.preventDefault()
         event.stopPropagation()
         void form.handleSubmit()
       }}
     >
-      <Stack gap="md">
-        <SimpleGrid cols={{ base: 1, sm: 2 }}>
-          <form.Field name="employeeNumber">
-            {(field) => (
-              <TextInput
-                label="Employee number"
-                required
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.currentTarget.value)}
-                error={fieldError(field.state.meta.errors)}
-              />
-            )}
-          </form.Field>
-          <form.Field name="status">
-            {(field) => (
-              <Select
-                label="Status"
-                data={[...EMPLOYEE_STATUSES]}
-                value={field.state.value}
-                onChange={(value) => field.handleChange((value as EmployeeFormValues['status']) ?? 'ACTIVE')}
-                error={fieldError(field.state.meta.errors)}
-              />
-            )}
-          </form.Field>
+      <div className={classes.body}>
+        <FormSection title="Basic information">
           <form.Field name="firstName">
             {(field) => (
               <TextInput
                 label="First name"
+                placeholder="Jamie"
                 required
                 value={field.state.value}
                 onBlur={field.handleBlur}
@@ -175,6 +164,7 @@ export function EmployeeForm({
             {(field) => (
               <TextInput
                 label="Last name"
+                placeholder="Smith"
                 required
                 value={field.state.value}
                 onBlur={field.handleBlur}
@@ -183,10 +173,11 @@ export function EmployeeForm({
               />
             )}
           </form.Field>
-          <form.Field name="workEmail">
+          <form.Field name="employeeNumber">
             {(field) => (
               <TextInput
-                label="Work email"
+                label="Employee number"
+                placeholder="EMP-0004"
                 required
                 value={field.state.value}
                 onBlur={field.handleBlur}
@@ -195,34 +186,16 @@ export function EmployeeForm({
               />
             )}
           </form.Field>
-          <form.Field name="personalEmail">
+          <form.Field name="status">
             {(field) => (
-              <TextInput
-                label="Personal email"
-                value={field.state.value ?? ''}
-                onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.currentTarget.value)}
+              <Select
+                label="Status"
+                data={STATUS_OPTIONS}
+                value={field.state.value}
+                onChange={(value) =>
+                  field.handleChange((value as EmployeeFormValues['status']) ?? 'ACTIVE')
+                }
                 error={fieldError(field.state.meta.errors)}
-              />
-            )}
-          </form.Field>
-          <form.Field name="phone">
-            {(field) => (
-              <TextInput
-                label="Phone"
-                value={field.state.value ?? ''}
-                onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.currentTarget.value)}
-              />
-            )}
-          </form.Field>
-          <form.Field name="jobTitle">
-            {(field) => (
-              <TextInput
-                label="Job title"
-                value={field.state.value ?? ''}
-                onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.currentTarget.value)}
               />
             )}
           </form.Field>
@@ -248,11 +221,68 @@ export function EmployeeForm({
               />
             )}
           </form.Field>
+        </FormSection>
+
+        <FormSection title="Contact">
+          <form.Field name="workEmail">
+            {(field) => (
+              <TextInput
+                className={classes.full}
+                label="Work email"
+                placeholder="name@company.com"
+                required
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.currentTarget.value)}
+                error={fieldError(field.state.meta.errors)}
+              />
+            )}
+          </form.Field>
+          <form.Field name="personalEmail">
+            {(field) => (
+              <TextInput
+                label="Personal email"
+                placeholder="name@email.com"
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.currentTarget.value)}
+                error={fieldError(field.state.meta.errors)}
+              />
+            )}
+          </form.Field>
+          <form.Field name="phone">
+            {(field) => (
+              <TextInput
+                label="Phone"
+                placeholder="+387 61 000 000"
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.currentTarget.value)}
+              />
+            )}
+          </form.Field>
+        </FormSection>
+
+        <FormSection title="Job">
+          <form.Field name="jobTitle">
+            {(field) => (
+              <TextInput
+                className={classes.full}
+                label="Job title"
+                placeholder="e.g. Software Engineer"
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.currentTarget.value)}
+              />
+            )}
+          </form.Field>
           <form.Field name="departmentId">
             {(field) => (
               <Select
                 label="Department"
+                placeholder="Select department"
                 clearable
+                searchable
                 data={departmentSelectOptions}
                 value={field.state.value || null}
                 onChange={(value) => field.handleChange(value ?? '')}
@@ -263,7 +293,9 @@ export function EmployeeForm({
             {(field) => (
               <Select
                 label="Position"
+                placeholder="Select position"
                 clearable
+                searchable
                 data={positionSelectOptions}
                 value={field.state.value || null}
                 onChange={(value) => field.handleChange(value ?? '')}
@@ -274,7 +306,9 @@ export function EmployeeForm({
             {(field) => (
               <Select
                 label="Team"
+                placeholder="Select team"
                 clearable
+                searchable
                 data={teamOptions}
                 value={field.state.value || null}
                 onChange={(value) => field.handleChange(value ?? '')}
@@ -285,28 +319,30 @@ export function EmployeeForm({
             {(field) => (
               <Select
                 label="Location"
+                placeholder="Select location"
                 clearable
+                searchable
                 data={locationOptions}
                 value={field.state.value || null}
                 onChange={(value) => field.handleChange(value ?? '')}
               />
             )}
           </form.Field>
-        </SimpleGrid>
+        </FormSection>
+      </div>
 
-        <Group justify="flex-end" mt="sm">
-          <Button variant="default" onClick={onCancel}>
-            Cancel
-          </Button>
-          <form.Subscribe selector={(state) => state.isSubmitting}>
-            {(isSubmitting) => (
-              <Button type="submit" loading={isSubmitting}>
-                {submitLabel}
-              </Button>
-            )}
-          </form.Subscribe>
-        </Group>
-      </Stack>
+      <div className={classes.footer}>
+        <Button variant="default" onClick={onCancel}>
+          Cancel
+        </Button>
+        <form.Subscribe selector={(state) => state.isSubmitting}>
+          {(isSubmitting) => (
+            <Button type="submit" loading={isSubmitting}>
+              {submitLabel}
+            </Button>
+          )}
+        </form.Subscribe>
+      </div>
     </form>
   )
 }

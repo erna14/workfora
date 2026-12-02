@@ -7,16 +7,7 @@ import { useNavigate } from 'react-router'
 import { useAuth } from '@/app/providers/AuthProvider'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { AppDrawer } from '@/components/ui/AppDrawer'
-import {
-  BulkEditDrawer,
-  createDataTableHelper,
-  DataTable,
-  TableBulkActions,
-  TableFilterActions,
-  TableToolbar,
-  usePagedListState,
-  useRowSelection,
-} from '@/components/list'
+import { BulkEditDrawer, createDataTableHelper, DataTable, TableBulkActions, TableFilterActions, TableToolbar, usePagedListState, useRowSelection } from '@/components/list'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { QueryState } from '@/components/ui/QueryState'
 import { fieldError } from '@/utils/fieldError'
@@ -25,34 +16,9 @@ import { AssetForm } from './AssetForm'
 import { AssetSummaryCards } from './AssetSummaryCards'
 import { AssignAssetForm } from './AssignAssetForm'
 import { CategoryManager } from './CategoryManager'
-import {
-  useArchiveAssetMutation,
-  useAssetCategoriesQuery,
-  useAssetListQuery,
-  useAssignAssetMutation,
-  useBulkArchiveMutation,
-  useBulkAssignMutation,
-  useBulkUpdateCategoryMutation,
-  useCreateAssetCategoryMutation,
-  useDeleteAssetCategoryMutation,
-  useUpdateAssetCategoryMutation,
-  useCreateAssetMutation,
-  useReturnAssetMutation,
-  useUpdateAssetMutation,
-} from './hooks'
+import { useArchiveAssetMutation, useAssetCategoriesQuery, useAssetListQuery, useAssignAssetMutation, useBulkArchiveMutation, useBulkAssignMutation, useBulkUpdateCategoryMutation, useCreateAssetCategoryMutation, useDeleteAssetCategoryMutation, useUpdateAssetCategoryMutation, useCreateAssetMutation, useReturnAssetMutation, useUpdateAssetMutation } from './hooks'
 import { bulkCategorySchema, type AssetFormValues, type AssignAssetValues, type BulkCategoryValues, type CategoryFormValues } from './schemas'
-import {
-  ASSET_PAGE_SIZE,
-  assetSortOptions,
-  assetStatusOptions,
-  assigneeLabel,
-  bulkResultMessage,
-  categoryLabel,
-  filterAssets,
-  formatPurchaseCost,
-  formatPurchaseDate,
-  summarizeAssets,
-} from './structure'
+import { ASSET_PAGE_SIZE, assetSortOptions, assetStatusOptions, assigneeLabel, bulkResultMessage, categoryLabel, filterAssets, formatPurchaseCost, formatPurchaseDate, summarizeAssets } from './structure'
 import type { Asset, AssetStatus, AssetWrite } from './types'
 
 const helper = createDataTableHelper<Asset>()

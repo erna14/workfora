@@ -1,43 +1,22 @@
 import { Button, Group, Select, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { Plus, Search } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useAuth } from '@/app/providers/AuthProvider'
-import {
-  BulkEditDrawer,
-  ConfirmBulkDrawer,
-  createDataTableHelper,
-  DataTable,
-  TableBulkActions,
-  TableFilterActions,
-  TableRowActions,
-  TableToolbar,
-  useDrawerList,
-  usePagedListState,
-  useRowSelection,
-} from '@/components/list'
+import { BulkEditDrawer, ConfirmBulkDrawer, createDataTableHelper, DataTable, TableBulkActions, TableFilterActions, TableRowActions, TableToolbar, useDrawerList, usePagedListState, useRowSelection } from '@/components/list'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { UserAvatar } from '@/components/shared/UserAvatar'
+import { AppDrawer } from '@/components/ui/AppDrawer'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { QueryState } from '@/components/ui/QueryState'
 import { errorMessage, formatDate, fullName } from '@/utils/format'
 import { useDepartmentsQuery } from '@/features/organization/hooks'
 import { EmployeeBulkForm } from '../components/EmployeeBulkForm'
-import {
-  useActivateEmployeeMutation,
-  useBulkDeactivateEmployeesMutation,
-  useBulkUpdateEmployeesMutation,
-  useDeactivateEmployeeMutation,
-  useEmployeesQuery,
-} from '../hooks'
-import type { EmployeeBulkValues } from '../schemas'
-import {
-  bulkOutcomeNotice,
-  deactivateConfirmation,
-  employeeBulkPatch,
-  employeeLabel,
-} from '../structure'
+import { EmployeeForm } from '../components/EmployeeForm'
+import { useActivateEmployeeMutation, useBulkDeactivateEmployeesMutation, useBulkUpdateEmployeesMutation, useCreateEmployeeMutation, useDeactivateEmployeeMutation, useEmployeesQuery } from '../hooks'
+import type { EmployeeBulkValues, EmployeeFormValues } from '../schemas'
+import { bulkOutcomeNotice, deactivateConfirmation, employeeBulkPatch, employeeLabel } from '../structure'
 import { EMPLOYEE_STATUSES, type EmployeeListItem } from '../types'
 
 const helper = createDataTableHelper<EmployeeListItem>()
@@ -49,8 +28,10 @@ export default function EmployeesPage() {
 
   const list = usePagedListState()
   const [departmentId, setDepartmentId] = useState<string | null>(null)
+  const [creating, setCreating] = useState(false)
   const [bulkEdit, setBulkEdit] = useState(false)
   const [bulkErrors, setBulkErrors] = useState<string[]>([])
+
   const {
     opened: deleteOpened,
     items: pendingDelete,
@@ -71,6 +52,7 @@ export default function EmployeesPage() {
     departmentId: departmentId || undefined,
   })
 
+  const createMutation = useCreateEmployeeMutation()
   const activateMutation = useActivateEmployeeMutation()
   const deactivateMutation = useDeactivateEmployeeMutation()
   const bulkDeactivate = useBulkDeactivateEmployeesMutation()
@@ -230,7 +212,7 @@ export default function EmployeesPage() {
         description="Directory of people across the organization"
         actions={
           canWrite ? (
-            <Button component={Link} to="/employees/new" leftSection={<Plus size={16} />}>
+            <Button leftSection={<Plus size={16} />} onClick={() => setCreating(true)}>
               Add employee
             </Button>
           ) : null
@@ -335,6 +317,32 @@ export default function EmployeesPage() {
           }
         />
       </QueryState>
+
+      <AppDrawer opened={creating} onClose={() => setCreating(false)} title="Add employee" size={550}>
+        {creating ? (
+          <EmployeeForm
+            submitLabel="Create employee"
+            onCancel={() => setCreating(false)}
+            onSubmit={async (values: EmployeeFormValues) => {
+              const created = await createMutation.mutateAsync({
+                ...values,
+                personalEmail: values.personalEmail || null,
+                phone: values.phone || null,
+                hireDate: values.hireDate || null,
+                dateOfBirth: values.dateOfBirth || null,
+                departmentId: values.departmentId || null,
+                positionId: values.positionId || null,
+                teamId: values.teamId || null,
+                managerId: values.managerId || null,
+                locationId: values.locationId || null,
+                jobTitle: values.jobTitle || null,
+              })
+              setCreating(false)
+              void navigate(`/employees/${created.id}`)
+            }}
+          />
+        ) : null}
+      </AppDrawer>
 
       <BulkEditDrawer
         opened={bulkEdit}

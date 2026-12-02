@@ -1,31 +1,15 @@
 import { BarChart } from '@mantine/charts'
-import { useComputedColorScheme } from '@mantine/core'
-import {
-  Activity,
-  AlertCircle,
-  Award,
-  BriefcaseBusiness,
-  Building2,
-  CalendarClock,
-  Cake,
-  CheckCircle2,
-  ChevronRight,
-  Clock3,
-  LayoutDashboard,
-  PartyPopper,
-  UserCheck,
-  UserPlus,
-  UserRoundX,
-  Users,
-  Bell,
-} from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Activity, AlertCircle, Award, BriefcaseBusiness, Building2, CalendarClock, Cake, CheckCircle2, ChevronRight, Clock3, LayoutDashboard, PartyPopper, UserCheck, UserPlus, UserRoundX, Users, Bell } from 'lucide-react'
+import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { QueryState } from '../../components/ui/QueryState'
 import { useAuth } from '../../app/providers/AuthProvider'
 import { canSeeNavItem, ORGANIZATION_ATTENDANCE_ROLES } from '../../app/layouts/navConfig'
 import { AttendanceWidget } from '../attendance/AttendanceWidget'
 import { formatDate } from '../../utils/format'
+import { DEPARTMENT_BAR_COLORS, HEADCOUNT_SERIES, HeadcountChartTooltip } from './components/HeadcountChartTooltip'
+import type { ChartTooltipPayload } from './components/HeadcountChartTooltip'
+import { PanelTitle } from './components/PanelTitle'
 import { useDashboardSummaryQuery } from './hooks'
 import classes from './DashboardPage.module.css'
 
@@ -53,17 +37,6 @@ function roleLabel(roles: string[] | undefined): string {
   return primary.replaceAll('_', ' ').toLowerCase()
 }
 
-function PanelTitle({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <div className={classes.panelTitleRow}>
-      <span className={classes.panelTitleIcon} aria-hidden>
-        {icon}
-      </span>
-      <h2 className={classes.panelTitle}>{children}</h2>
-    </div>
-  )
-}
-
 export default function DashboardPage() {
   const { user, hasRole, hasPermission } = useAuth()
   const query = useDashboardSummaryQuery()
@@ -74,8 +47,14 @@ export default function DashboardPage() {
     hasPermission,
     hasRole,
   )
-  const colorScheme = useComputedColorScheme('light')
-  const chartColor = colorScheme === 'dark' ? 'brand.4' : 'brand.6'
+  const headcountChartData = useMemo(
+    () =>
+      (data?.headcountByDepartment ?? []).map((item, index) => ({
+        ...item,
+        color: DEPARTMENT_BAR_COLORS[index % DEPARTMENT_BAR_COLORS.length],
+      })),
+    [data?.headcountByDepartment],
+  )
 
   return (
     <div className={classes.page}>
@@ -135,7 +114,7 @@ export default function DashboardPage() {
               <article className={classes.kpi}>
                 <div className={classes.kpiTop}>
                   <p className={classes.kpiLabel}>New hires (30 days)</p>
-                  <span className={classes.iconWell} aria-hidden>
+                  <span className={`${classes.iconWell} ${classes.iconWellInfo}`} aria-hidden>
                     <UserPlus size={15} strokeWidth={2} />
                   </span>
                 </div>
@@ -167,7 +146,7 @@ export default function DashboardPage() {
                       <PanelTitle icon={<Building2 size={16} strokeWidth={1.9} />}>
                         Headcount by department
                       </PanelTitle>
-                      <Link to="/organization/departments" className={classes.panelAction}>
+                      <Link to="/departments" className={classes.panelAction}>
                         Manage
                       </Link>
                     </div>
@@ -181,12 +160,20 @@ export default function DashboardPage() {
                         <div className={classes.chartWrap}>
                           <BarChart
                             h={240}
-                            data={data.headcountByDepartment}
+                            data={headcountChartData}
                             dataKey="name"
-                            series={[{ name: 'count', color: chartColor, label: 'Employees' }]}
+                            series={[...HEADCOUNT_SERIES]}
                             tickLine="y"
                             gridAxis="y"
                             withLegend={false}
+                            tooltipProps={{
+                              content: ({ label, payload }) => (
+                                <HeadcountChartTooltip
+                                  label={label}
+                                  payload={payload as ChartTooltipPayload | undefined}
+                                />
+                              ),
+                            }}
                           />
                         </div>
                       )}

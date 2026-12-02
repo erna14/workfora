@@ -2,17 +2,7 @@ import { api } from '../../services/apiClient'
 import type { ApiResponse, PageResponse } from '../../types/api'
 import { toSearchParams } from '../../utils/queryParams'
 import { CATEGORY_PAGE_SIZE } from './structure'
-import type {
-  Asset,
-  AssetAssignment,
-  AssetCategory,
-  AssetCategoryWrite,
-  AssetHistory,
-  AssetWrite,
-  AssignAssetWrite,
-  BulkResult,
-  HistoryFeedItem,
-} from './types'
+import type { Asset, AssetAssignment, AssetCategory, AssetCategoryWrite, AssetHistory, AssetWrite, AssignAssetWrite, BulkResult, HistoryFeedItem } from './types'
 
 function unwrap<T>(response: ApiResponse<T> | T): T {
   if (response && typeof response === 'object' && 'data' in response) {
