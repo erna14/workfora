@@ -24,7 +24,11 @@ const WorkRecordsPage = lazy(() => import('../../features/work-records/pages/Wor
 const LeavePage = lazy(() => import('../../features/leave/pages/LeavePage'))
 const RecruitmentPage = lazy(() => import('../../features/recruitment/RecruitmentPage'))
 const OnboardingPage = lazy(() => import('../../features/onboarding/OnboardingPage'))
-const PayrollPage = lazy(() => import('../../features/payroll/PayrollPage'))
+const PayrollPage = lazy(() => import('../../features/payroll/pages/PayrollOverviewPage'))
+const SalaryStructuresPage = lazy(() => import('../../features/payroll/pages/SalaryStructuresPage'))
+const EmployeeSalariesPage = lazy(() => import('../../features/payroll/pages/EmployeeSalariesPage'))
+const PayrollPeriodsPage = lazy(() => import('../../features/payroll/pages/PayrollPeriodsPage'))
+const PayslipsPage = lazy(() => import('../../features/payroll/pages/PayslipsPage'))
 const PerformancePage = lazy(() => import('../../features/performance/PerformancePage'))
 const AssetsPage = lazy(() => import('../../features/assets/pages/AssetsPage'))
 const AssetHistoryPage = lazy(() => import('../../features/assets/pages/AssetHistoryPage'))
@@ -69,6 +73,10 @@ const appPages = [
   { path: 'recruitment', element: page(<RecruitmentPage />) },
   { path: 'onboarding', element: page(<OnboardingPage />) },
   { path: 'payroll', element: page(<PayrollPage />) },
+  { path: 'payroll/structures', element: page(<SalaryStructuresPage />) },
+  { path: 'payroll/salaries', element: page(<EmployeeSalariesPage />) },
+  { path: 'payroll/periods', element: page(<PayrollPeriodsPage />) },
+  { path: 'payroll/payslips', element: page(<PayslipsPage />) },
   { path: 'performance', element: page(<PerformancePage />) },
   { path: 'assets', element: page(<AssetsPage />) },
   { path: 'assets-history', element: page(<AssetHistoryPage />) },

@@ -145,6 +145,10 @@ export function EmployeeForm({ initialValues, employee, submitLabel, onSubmit, o
         void form.handleSubmit()
       }}
     >
+      <p className={classes.hint}>
+        Hire date is the original start with the company. Employment contracts and home address are managed on the
+        employee profile.
+      </p>
       <div className={classes.body}>
         <FormSection title="Basic information">
           <form.Field name="firstName">

@@ -85,10 +85,72 @@ export function statusClass(record: AttendanceRecord): string {
   }
 }
 
-export function flags(record: AttendanceRecord): string[] {
-  const items: string[] = []
-  if (record.late) items.push(minutesLabel('Late', record.lateMinutes))
-  if (record.overtime) items.push(minutesLabel('OT', record.overtimeMinutes))
-  if (record.earlyDeparture) items.push(minutesLabel('Early', record.earlyDepartureMinutes))
+export function flags(record: AttendanceRecord): Array<{ label: string; tone: 'late' | 'early' | 'ot' }> {
+  const items: Array<{ label: string; tone: 'late' | 'early' | 'ot' }> = []
+  if (record.late) items.push({ label: minutesLabel('Late', record.lateMinutes), tone: 'late' })
+  if (record.earlyDeparture) items.push({ label: minutesLabel('Early', record.earlyDepartureMinutes), tone: 'early' })
+  if (record.overtime) items.push({ label: minutesLabel('OT', record.overtimeMinutes), tone: 'ot' })
   return items
+}
+
+export function flagClass(tone: 'late' | 'early' | 'ot'): string {
+  if (tone === 'late') return classes.noteLate
+  if (tone === 'early') return classes.noteEarly
+  return classes.noteOt
+}
+
+export function isoDate(date: Date): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+export function currentWeekRange(now = new Date()): [string, string] {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const weekday = start.getDay()
+  const mondayOffset = weekday === 0 ? -6 : 1 - weekday
+  start.setDate(start.getDate() + mondayOffset)
+  const end = new Date(start)
+  end.setDate(start.getDate() + 6)
+  return [isoDate(start), isoDate(end)]
+}
+
+export function monthBounds(year: number, monthIndex: number): { from: string; to: string; label: string } {
+  const from = isoDate(new Date(year, monthIndex, 1))
+  const to = isoDate(new Date(year, monthIndex + 1, 0))
+  const label = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(
+    new Date(year, monthIndex, 1),
+  )
+  return { from, to, label }
+}
+
+/** Monday–Friday dates in the month, skipping holidays. Stops at `through` when set. */
+export function workingDays(year: number, monthIndex: number, holidays: Set<string>, through?: string): string[] {
+  const last = new Date(year, monthIndex + 1, 0).getDate()
+  const days: string[] = []
+  for (let day = 1; day <= last; day += 1) {
+    const date = new Date(year, monthIndex, day)
+    const iso = isoDate(date)
+    if (through && iso > through) break
+    const weekday = date.getDay()
+    if (weekday === 0 || weekday === 6) continue
+    if (holidays.has(iso)) continue
+    days.push(iso)
+  }
+  return days
+}
+
+export function peopleLabel(count: number): string {
+  return count === 1 ? 'employee' : 'employees'
+}
+
+export function workedLabel(record: AttendanceRecord): string {
+  if (
+    record.netWorkSeconds == null &&
+    (record.sessionState === 'WORKING' || record.sessionState === 'ON_BREAK')
+  ) {
+    return 'In progress'
+  }
+  return hoursLabel(record.netWorkSeconds)
 }

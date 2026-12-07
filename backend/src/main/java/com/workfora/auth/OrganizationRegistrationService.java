@@ -14,6 +14,7 @@ import com.workfora.identity.domain.Role;
 import com.workfora.identity.domain.UserAccount;
 import com.workfora.identity.repository.RoleRepository;
 import com.workfora.identity.repository.UserAccountRepository;
+import com.workfora.leave.LeaveCatalogSeeder;
 import com.workfora.organization.domain.Department;
 import com.workfora.organization.domain.Location;
 import com.workfora.organization.domain.MembershipStatus;
@@ -52,6 +53,7 @@ public class OrganizationRegistrationService {
     private final AuditService auditService;
     private final WorkforaProperties properties;
     private final InMemoryRateLimiter rateLimiter;
+    private final LeaveCatalogSeeder leaveCatalogSeeder;
 
     public OrganizationRegistrationService(
             OrganizationRepository organizationRepository,
@@ -65,7 +67,8 @@ public class OrganizationRegistrationService {
             EmailVerificationService emailVerificationService,
             AuditService auditService,
             WorkforaProperties properties,
-            InMemoryRateLimiter rateLimiter
+            InMemoryRateLimiter rateLimiter,
+            LeaveCatalogSeeder leaveCatalogSeeder
     ) {
         this.organizationRepository = organizationRepository;
         this.membershipRepository = membershipRepository;
@@ -79,6 +82,7 @@ public class OrganizationRegistrationService {
         this.auditService = auditService;
         this.properties = properties;
         this.rateLimiter = rateLimiter;
+        this.leaveCatalogSeeder = leaveCatalogSeeder;
     }
 
     @Transactional
@@ -155,7 +159,9 @@ public class OrganizationRegistrationService {
                 organization.setWorkEndTime(request.setup().workEndTime());
             }
         }
-        return organizationRepository.save(organization);
+        Organization saved = organizationRepository.save(organization);
+        leaveCatalogSeeder.seedDefaults(saved.getId());
+        return saved;
     }
 
     private Employee createOwnerEmployee(Organization organization, RegisterOrganizationRequest request) {

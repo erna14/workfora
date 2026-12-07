@@ -5,15 +5,44 @@ import { useAuth } from '@/app/providers/AuthProvider'
 import { errorMessage } from '@/utils/format'
 import {
   activateEmployee,
+  archiveBankAccount,
+  createAddress,
+  createBankAccount,
+  createContract,
   createEmployee,
   deactivateEmployee,
+  fetchAddresses,
+  fetchBankAccounts,
+  fetchContracts,
   fetchEmployee,
   fetchEmployees,
+  fetchObligationPayments,
+  fetchObligations,
+  pauseObligation,
+  recordObligationPayment,
+  resumeObligation,
+  setPrimaryBankAccount,
+  updateAddress,
+  updateBankAccount,
+  verifyBankAccount,
+  updateContract,
   updateEmployee,
+  updateObligation,
+  cancelObligation,
+  createObligation,
   type EmployeeListParams,
 } from './api'
 import { settleBulk, type BulkSettlement } from './structure'
-import type { EmployeeCreateRequest, EmployeeUpdateRequest } from './types'
+import type {
+  AddressWriteRequest,
+  BankAccountCreateRequest,
+  BankAccountUpdateRequest,
+  ContractWriteRequest,
+  ObligationCreateRequest,
+  ObligationUpdateRequest,
+  EmployeeCreateRequest,
+  EmployeeUpdateRequest,
+} from './types'
 
 export const employeeKeys = {
   all: ['employees'] as const,
@@ -21,6 +50,12 @@ export const employeeKeys = {
   list: (params: EmployeeListParams) => [...employeeKeys.lists(), params] as const,
   details: () => [...employeeKeys.all, 'detail'] as const,
   detail: (id: string) => [...employeeKeys.details(), id] as const,
+  contracts: (id: string) => [...employeeKeys.all, 'contracts', id] as const,
+  addresses: (id: string) => [...employeeKeys.all, 'addresses', id] as const,
+  bankAccounts: (id: string) => [...employeeKeys.all, 'bank-accounts', id] as const,
+  obligations: (id: string) => [...employeeKeys.all, 'obligations', id] as const,
+  obligationPayments: (employeeId: string, obligationId: string) =>
+    [...employeeKeys.all, 'obligation-payments', employeeId, obligationId] as const,
 }
 
 export function useEmployeesQuery(params: EmployeeListParams) {
@@ -40,6 +75,207 @@ export function useEmployeeQuery(id: string | undefined) {
       return fetchEmployee(id)
     },
     enabled: Boolean(id),
+  })
+}
+
+export function useContractsQuery(employeeId: string | undefined) {
+  return useQuery({
+    queryKey: employeeKeys.contracts(employeeId ?? ''),
+    queryFn: () => {
+      if (!employeeId) throw new Error('Employee id is required')
+      return fetchContracts(employeeId)
+    },
+    enabled: Boolean(employeeId),
+  })
+}
+
+export function useSaveContractMutation(employeeId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { contractId?: string; payload: ContractWriteRequest }) =>
+      input.contractId
+        ? updateContract(employeeId, input.contractId, input.payload)
+        : createContract(employeeId, input.payload),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: employeeKeys.contracts(employeeId) })
+      notifications.show({ color: 'green', message: 'Employment contract saved' })
+    },
+    onError: (error) => {
+      notifications.show({ color: 'red', message: errorMessage(error) })
+    },
+  })
+}
+
+export function useAddressesQuery(employeeId: string | undefined) {
+  return useQuery({
+    queryKey: employeeKeys.addresses(employeeId ?? ''),
+    queryFn: () => {
+      if (!employeeId) throw new Error('Employee id is required')
+      return fetchAddresses(employeeId)
+    },
+    enabled: Boolean(employeeId),
+  })
+}
+
+export function useSaveAddressMutation(employeeId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { addressId?: string; payload: AddressWriteRequest }) =>
+      input.addressId
+        ? updateAddress(employeeId, input.addressId, input.payload)
+        : createAddress(employeeId, input.payload),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: employeeKeys.addresses(employeeId) })
+      notifications.show({ color: 'green', message: 'Address saved' })
+    },
+    onError: (error) => {
+      notifications.show({ color: 'red', message: errorMessage(error) })
+    },
+  })
+}
+
+export function useBankAccountsQuery(employeeId: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: employeeKeys.bankAccounts(employeeId ?? ''),
+    queryFn: () => {
+      if (!employeeId) throw new Error('Employee id is required')
+      return fetchBankAccounts(employeeId)
+    },
+    enabled: Boolean(employeeId) && enabled,
+  })
+}
+
+export function useSaveBankAccountMutation(employeeId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: {
+      accountId?: string
+      payload: BankAccountCreateRequest | BankAccountUpdateRequest
+    }) =>
+      input.accountId
+        ? updateBankAccount(employeeId, input.accountId, input.payload)
+        : createBankAccount(employeeId, input.payload as BankAccountCreateRequest),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: employeeKeys.bankAccounts(employeeId) })
+      notifications.show({ color: 'green', message: 'Bank account saved' })
+    },
+    onError: (error) => {
+      notifications.show({ color: 'red', message: errorMessage(error) })
+    },
+  })
+}
+
+function useBankAction(employeeId: string, message: string) {
+  const queryClient = useQueryClient()
+  return {
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: employeeKeys.bankAccounts(employeeId) })
+      notifications.show({ color: 'green', message })
+    },
+    onError: (error: unknown) => {
+      notifications.show({ color: 'red', message: errorMessage(error) })
+    },
+  }
+}
+
+export function useSetPrimaryBankAccountMutation(employeeId: string) {
+  return useMutation({
+    mutationFn: (accountId: string) => setPrimaryBankAccount(employeeId, accountId),
+    ...useBankAction(employeeId, 'Primary account updated'),
+  })
+}
+
+export function useVerifyBankAccountMutation(employeeId: string) {
+  return useMutation({
+    mutationFn: (accountId: string) => verifyBankAccount(employeeId, accountId),
+    ...useBankAction(employeeId, 'Bank details confirmed'),
+  })
+}
+
+export function useArchiveBankAccountMutation(employeeId: string) {
+  return useMutation({
+    mutationFn: (accountId: string) => archiveBankAccount(employeeId, accountId),
+    ...useBankAction(employeeId, 'Bank account archived'),
+  })
+}
+
+export function useObligationsQuery(employeeId: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: employeeKeys.obligations(employeeId ?? ''),
+    queryFn: () => fetchObligations(employeeId ?? ''),
+    enabled: Boolean(employeeId) && enabled,
+  })
+}
+
+export function useObligationPaymentsQuery(employeeId: string, obligationId: string | null) {
+  return useQuery({
+    queryKey: employeeKeys.obligationPayments(employeeId, obligationId ?? ''),
+    queryFn: () => fetchObligationPayments(employeeId, obligationId ?? ''),
+    enabled: Boolean(obligationId),
+  })
+}
+
+export function useSaveObligationMutation(employeeId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { obligationId?: string; payload: ObligationCreateRequest | ObligationUpdateRequest }) =>
+      input.obligationId
+        ? updateObligation(employeeId, input.obligationId, input.payload as ObligationUpdateRequest)
+        : createObligation(employeeId, input.payload as ObligationCreateRequest),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: employeeKeys.obligations(employeeId) })
+      notifications.show({ color: 'green', message: 'Obligation saved' })
+    },
+    onError: (error) => {
+      notifications.show({ color: 'red', message: errorMessage(error) })
+    },
+  })
+}
+
+function useObligationAction(employeeId: string, message: string) {
+  const queryClient = useQueryClient()
+  return {
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: employeeKeys.obligations(employeeId) })
+      await queryClient.invalidateQueries({ queryKey: [...employeeKeys.all, 'obligation-payments', employeeId] })
+      notifications.show({ color: 'green', message })
+    },
+    onError: (error: unknown) => {
+      notifications.show({ color: 'red', message: errorMessage(error) })
+    },
+  }
+}
+
+export function usePauseObligationMutation(employeeId: string) {
+  return useMutation({
+    mutationFn: (obligationId: string) => pauseObligation(employeeId, obligationId),
+    ...useObligationAction(employeeId, 'Obligation paused'),
+  })
+}
+
+export function useResumeObligationMutation(employeeId: string) {
+  return useMutation({
+    mutationFn: (obligationId: string) => resumeObligation(employeeId, obligationId),
+    ...useObligationAction(employeeId, 'Obligation resumed'),
+  })
+}
+
+export function useCancelObligationMutation(employeeId: string) {
+  return useMutation({
+    mutationFn: (input: { obligationId: string; reason?: string }) =>
+      cancelObligation(employeeId, input.obligationId, input.reason),
+    ...useObligationAction(employeeId, 'Obligation cancelled'),
+  })
+}
+
+export function useRecordObligationPaymentMutation(employeeId: string) {
+  return useMutation({
+    mutationFn: (input: { obligationId: string; amount: number; paymentDate: string }) =>
+      recordObligationPayment(employeeId, input.obligationId, {
+        amount: input.amount,
+        paymentDate: input.paymentDate,
+      }),
+    ...useObligationAction(employeeId, 'Payment recorded'),
   })
 }
 

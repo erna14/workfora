@@ -54,6 +54,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
             """)
     List<Object[]> findNamesByIdIn(@Param("ids") Collection<UUID> ids);
 
+    long countByOrganizationId(UUID organizationId);
+
     long countByOrganizationIdAndStatus(UUID organizationId, EmployeeStatus status);
 
     long countByOrganizationIdAndHireDateGreaterThanEqual(UUID organizationId, LocalDate hireDate);
@@ -81,6 +83,9 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
               AND e.hireDate IS NOT NULL
             """)
     List<Employee> findWithHireDate(@Param("orgId") UUID orgId);
+
+    @Query("SELECT e.id FROM Employee e WHERE e.organizationId = :organizationId")
+    List<UUID> findIdsByOrganizationId(@Param("organizationId") UUID organizationId);
 
     @Query("""
             SELECT e FROM Employee e

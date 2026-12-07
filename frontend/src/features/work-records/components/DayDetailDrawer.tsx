@@ -102,7 +102,12 @@ export function DayDetailDrawer({
   const title =
     employee && day && kind ? (
       <div className={classes.header}>
-        <UserAvatar firstName={employee.firstName} lastName={employee.lastName} size={40} />
+        <UserAvatar
+          id={employee.id}
+          firstName={employee.firstName}
+          lastName={employee.lastName}
+          size={40}
+        />
         <div className={classes.identity}>
           <p className={classes.name}>
             {employee.firstName} {employee.lastName}

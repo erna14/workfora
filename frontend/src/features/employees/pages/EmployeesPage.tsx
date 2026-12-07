@@ -114,7 +114,11 @@ export default function EmployeesPage() {
           header: 'Employee',
           cell: ({ row }) => (
             <Group gap="sm" wrap="nowrap">
-              <UserAvatar firstName={row.original.firstName} lastName={row.original.lastName} />
+              <UserAvatar
+                id={row.original.id}
+                firstName={row.original.firstName}
+                lastName={row.original.lastName}
+              />
               <div>
                 <div style={{ fontWeight: 500 }}>
                   {fullName(row.original.firstName, row.original.lastName)}

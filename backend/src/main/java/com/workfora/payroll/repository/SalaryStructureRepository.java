@@ -10,4 +10,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface SalaryStructureRepository extends JpaRepository<SalaryStructure, UUID> {
     Page<SalaryStructure> findByOrganizationId(UUID organizationId, Pageable pageable);
+    Optional<SalaryStructure> findByIdAndOrganizationId(UUID id, UUID organizationId);
 }

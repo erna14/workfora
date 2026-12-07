@@ -13,6 +13,9 @@ public class AuditLog extends BaseEntity {
     @Column(name = "actor_user_id")
     private UUID actorUserId;
 
+    @Column(name = "organization_id")
+    private UUID organizationId;
+
     @Column(nullable = false, length = 100)
     private String action;
 
@@ -22,11 +25,13 @@ public class AuditLog extends BaseEntity {
     @Column(name = "entity_id")
     private UUID entityId;
 
-    @Column(length = 1000)
+    @Column(length = 4000)
     private String details;
 
     public UUID getActorUserId() { return actorUserId; }
     public void setActorUserId(UUID actorUserId) { this.actorUserId = actorUserId; }
+    public UUID getOrganizationId() { return organizationId; }
+    public void setOrganizationId(UUID organizationId) { this.organizationId = organizationId; }
     public String getAction() { return action; }
     public void setAction(String action) { this.action = action; }
     public String getEntityType() { return entityType; }

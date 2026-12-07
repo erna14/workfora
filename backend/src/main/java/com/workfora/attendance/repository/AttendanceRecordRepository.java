@@ -36,6 +36,20 @@ public interface AttendanceRecordRepository extends JpaRepository<AttendanceReco
 
     long countByWorkDateAndStatus(LocalDate workDate, String status);
 
+    @Query("""
+            SELECT COUNT(a)
+            FROM AttendanceRecord a
+            JOIN Employee e ON e.id = a.employeeId
+            WHERE e.organizationId = :organizationId
+              AND a.workDate = :workDate
+              AND a.status = :status
+            """)
+    long countByOrganizationIdAndWorkDateAndStatus(
+            @Param("organizationId") UUID organizationId,
+            @Param("workDate") LocalDate workDate,
+            @Param("status") String status
+    );
+
     long countByWorkDateAndMissingCheckoutTrue(LocalDate workDate);
 
     long countByWorkDateAndLateMinutesGreaterThan(LocalDate workDate, int minutes);

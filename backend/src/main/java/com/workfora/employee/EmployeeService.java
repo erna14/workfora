@@ -7,10 +7,14 @@ import com.workfora.common.exception.ResourceNotFoundException;
 import com.workfora.employee.domain.Employee;
 import com.workfora.employee.domain.EmployeeStatus;
 import com.workfora.organization.domain.Department;
+import com.workfora.organization.domain.Location;
 import com.workfora.organization.domain.OrgUnitStatus;
 import com.workfora.organization.domain.Position;
+import com.workfora.organization.domain.Team;
 import com.workfora.organization.repository.DepartmentRepository;
+import com.workfora.organization.repository.LocationRepository;
 import com.workfora.organization.repository.PositionRepository;
+import com.workfora.organization.repository.TeamRepository;
 import com.workfora.employee.dto.EmployeeCreateRequest;
 import com.workfora.employee.dto.EmployeeDetailResponse;
 import com.workfora.employee.dto.EmployeeListItemResponse;
@@ -36,6 +40,8 @@ public class EmployeeService {
     private final AuditService auditService;
     private final DepartmentRepository departmentRepository;
     private final PositionRepository positionRepository;
+    private final TeamRepository teamRepository;
+    private final LocationRepository locationRepository;
 
     public EmployeeService(
             EmployeeRepository employeeRepository,
@@ -44,7 +50,9 @@ public class EmployeeService {
             EmployeeDocumentRepository employeeDocumentRepository,
             AuditService auditService,
             DepartmentRepository departmentRepository,
-            PositionRepository positionRepository
+            PositionRepository positionRepository,
+            TeamRepository teamRepository,
+            LocationRepository locationRepository
     ) {
         this.employeeRepository = employeeRepository;
         this.emergencyContactRepository = emergencyContactRepository;
@@ -53,6 +61,8 @@ public class EmployeeService {
         this.auditService = auditService;
         this.departmentRepository = departmentRepository;
         this.positionRepository = positionRepository;
+        this.teamRepository = teamRepository;
+        this.locationRepository = locationRepository;
     }
 
     @Transactional(readOnly = true)
@@ -92,6 +102,7 @@ public class EmployeeService {
         employee.setHireDate(request.hireDate());
         employee.setDateOfBirth(request.dateOfBirth());
         ensureAssignment(employee.getOrganizationId(), request.departmentId(), request.positionId(), true, true);
+        ensureOrganizationLinks(employee.getOrganizationId(), request.teamId(), request.managerId(), request.locationId(), null);
         employee.setDepartmentId(request.departmentId());
         employee.setPositionId(request.positionId());
         employee.setTeamId(request.teamId());
@@ -113,6 +124,13 @@ public class EmployeeService {
         if (departmentChanged || positionChanged) {
             ensureAssignment(employee.getOrganizationId(), nextDepartment, nextPosition, departmentChanged, positionChanged);
         }
+        ensureOrganizationLinks(
+                employee.getOrganizationId(),
+                request.teamId(),
+                request.managerId(),
+                request.locationId(),
+                employee.getId()
+        );
         if (request.firstName() != null) employee.setFirstName(request.firstName());
         if (request.lastName() != null) employee.setLastName(request.lastName());
         if (request.personalEmail() != null) employee.setPersonalEmail(request.personalEmail());
@@ -179,8 +197,37 @@ public class EmployeeService {
         }
     }
 
+    private void ensureOrganizationLinks(
+            UUID organizationId,
+            UUID teamId,
+            UUID managerId,
+            UUID locationId,
+            UUID employeeId
+    ) {
+        if (teamId != null) {
+            Team team = teamRepository.findById(teamId)
+                    .orElseThrow(() -> new BusinessException("Team does not belong to this organization"));
+            departmentRepository.findByIdAndOrganizationId(team.getDepartmentId(), organizationId)
+                    .orElseThrow(() -> new BusinessException("Team does not belong to this organization"));
+        }
+        if (locationId != null) {
+            Location location = locationRepository.findByIdAndOrganizationId(locationId, organizationId)
+                    .orElseThrow(() -> new BusinessException("Location does not belong to this organization"));
+            if (location.getOrganizationId() == null) {
+                throw new BusinessException("Location does not belong to this organization");
+            }
+        }
+        if (managerId != null) {
+            if (managerId.equals(employeeId)) {
+                throw new BusinessException("An employee cannot be their own manager");
+            }
+            employeeRepository.findByIdAndOrganizationId(managerId, organizationId)
+                    .orElseThrow(() -> new BusinessException("Manager does not belong to this organization"));
+        }
+    }
+
     private Employee find(UUID id) {
-        return employeeRepository.findById(id)
+        return employeeRepository.findByIdAndOrganizationId(id, SecurityUtils.requireOrganizationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
     }
 }

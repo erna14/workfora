@@ -6,6 +6,8 @@ import {
   Building2,
   CalendarDays,
   Cake,
+  Clock,
+  Home,
   IdCard,
   Mail,
   MapPin,
@@ -26,7 +28,12 @@ import {
   usePositionsQuery,
   useTeamsQuery,
 } from '@/features/organization/hooks'
-import { formatDate, formatDateTime, fullName, initials } from '@/utils/format'
+import { UserAvatar } from '@/components/shared/UserAvatar'
+import { formatDate, formatDateTime, fullName } from '@/utils/format'
+import { AddressForm } from '../components/AddressForm'
+import { BankAccountsSection } from '../components/BankAccountsSection'
+import { ObligationsSection } from '../components/ObligationsSection'
+import { ContractForm } from '../components/ContractForm'
 import { EmployeeForm } from '../components/EmployeeForm'
 import {
   ProfileEmptyPanel,
@@ -36,21 +43,58 @@ import {
 } from '../components/ProfileSections'
 import {
   useActivateEmployeeMutation,
+  useAddressesQuery,
+  useContractsQuery,
   useDeactivateEmployeeMutation,
   useEmployeeQuery,
   useEmployeesQuery,
+  useSaveAddressMutation,
+  useSaveContractMutation,
   useUpdateEmployeeMutation,
 } from '../hooks'
-import type { EmployeeFormValues } from '../schemas'
+import type { AddressFormValues, ContractFormValues, EmployeeFormValues } from '../schemas'
+import type { EmployeeAddress, EmployeeContract } from '../types'
 import classes from './EmployeeProfilePage.module.css'
 
-type TabId = 'overview' | 'employment' | 'contacts' | 'documents'
+type TabId = 'overview' | 'employment' | 'bank' | 'obligations' | 'contacts' | 'documents'
 
 function tenureShort(hireDate?: string | null): string {
   if (!hireDate) return '—'
   const start = new Date(`${hireDate}T00:00:00`)
   if (Number.isNaN(start.getTime())) return '—'
   return `Since ${start.getFullYear()}`
+}
+
+function labelize(value: string) {
+  return value.charAt(0) + value.slice(1).toLowerCase()
+}
+
+function contractPayload(values: ContractFormValues) {
+  const hours = values.weeklyHours?.trim()
+  return {
+    employmentType: values.employmentType.trim(),
+    contractType: values.contractType.trim(),
+    startDate: values.startDate,
+    endDate: values.endDate?.trim() || null,
+    probationEndDate: values.probationEndDate?.trim() || null,
+    workArrangement: values.workArrangement,
+    weeklyHours: hours ? Number(hours) : null,
+    terminationDate: values.terminationDate?.trim() || null,
+    terminationReason: values.terminationReason?.trim() || null,
+    status: values.status,
+  }
+}
+
+function addressPayload(values: AddressFormValues) {
+  return {
+    line1: values.line1.trim(),
+    line2: values.line2?.trim() || null,
+    city: values.city?.trim() || null,
+    region: values.region?.trim() || null,
+    postalCode: values.postalCode?.trim() || null,
+    country: values.country.trim(),
+    primary: values.primary,
+  }
 }
 
 function completenessScore(values: Array<string | null | undefined>) {
@@ -65,13 +109,25 @@ export default function EmployeeProfilePage() {
   const location = useLocation()
   const { hasPermission } = useAuth()
   const canWrite = hasPermission('employee:write')
+  const canReadBank = hasPermission('employee:bank:read')
+  const canWriteBank = hasPermission('employee:bank:write')
+  const canReadObligations = hasPermission('employee:obligation:read')
+  const canWriteObligations = hasPermission('employee:obligation:write')
   const [editing, setEditing] = useState(
     Boolean((location.state as { editing?: boolean } | null)?.editing),
   )
   const [tab, setTab] = useState<TabId>('overview')
+  const [contractOpen, setContractOpen] = useState(false)
+  const [editingContract, setEditingContract] = useState<EmployeeContract | null>(null)
+  const [addressOpen, setAddressOpen] = useState(false)
+  const [editingAddress, setEditingAddress] = useState<EmployeeAddress | null>(null)
 
   const query = useEmployeeQuery(id)
+  const contractsQuery = useContractsQuery(id)
+  const addressesQuery = useAddressesQuery(id)
   const updateMutation = useUpdateEmployeeMutation(id)
+  const saveContract = useSaveContractMutation(id)
+  const saveAddress = useSaveAddressMutation(id)
   const deactivateMutation = useDeactivateEmployeeMutation()
   const activateMutation = useActivateEmployeeMutation()
 
@@ -130,20 +186,32 @@ export default function EmployeeProfilePage() {
   const history = employee?.employmentHistory ?? []
   const contacts = employee?.emergencyContacts ?? []
   const documents = employee?.documents ?? []
+  const contracts = contractsQuery.data ?? []
+  const currentContract = contracts.find((item) => item.status === 'CURRENT') ?? null
+  const pastContracts = contracts.filter((item) => item.status !== 'CURRENT')
+  const addresses = addressesQuery.data ?? []
+  const primaryAddress = addresses.find((item) => item.primary) ?? addresses[0] ?? null
 
   const tracked = useMemo(
     () => [
-      { key: 'personalEmail', label: 'personal email', value: employee?.personalEmail },
-      { key: 'phone', label: 'phone', value: employee?.phone },
-      { key: 'dateOfBirth', label: 'date of birth', value: employee?.dateOfBirth },
-      { key: 'departmentId', label: 'department', value: employee?.departmentId },
-      { key: 'positionId', label: 'position', value: employee?.positionId },
-      { key: 'teamId', label: 'team', value: employee?.teamId },
-      { key: 'managerId', label: 'manager', value: employee?.managerId },
-      { key: 'locationId', label: 'location', value: employee?.locationId },
-      { key: 'jobTitle', label: 'job title', value: employee?.jobTitle },
+      { key: 'personalEmail', label: 'personal email', value: employee?.personalEmail, action: 'profile' as const },
+      { key: 'phone', label: 'phone', value: employee?.phone, action: 'profile' as const },
+      { key: 'dateOfBirth', label: 'date of birth', value: employee?.dateOfBirth, action: 'profile' as const },
+      { key: 'departmentId', label: 'department', value: employee?.departmentId, action: 'profile' as const },
+      { key: 'positionId', label: 'position', value: employee?.positionId, action: 'profile' as const },
+      { key: 'teamId', label: 'team', value: employee?.teamId, action: 'profile' as const },
+      { key: 'managerId', label: 'manager', value: employee?.managerId, action: 'profile' as const },
+      { key: 'locationId', label: 'location', value: employee?.locationId, action: 'profile' as const },
+      { key: 'jobTitle', label: 'job title', value: employee?.jobTitle, action: 'profile' as const },
+      { key: 'employmentType', label: 'employment type', value: currentContract?.employmentType, action: 'contract' as const },
+      { key: 'contractType', label: 'contract type', value: currentContract?.contractType, action: 'contract' as const },
+      { key: 'contractStart', label: 'contract start date', value: currentContract?.startDate, action: 'contract' as const },
+      { key: 'workArrangement', label: 'work arrangement', value: currentContract?.workArrangement, action: 'contract' as const },
+      { key: 'addressLine', label: 'address', value: primaryAddress?.line1, action: 'address' as const },
+      { key: 'city', label: 'city', value: primaryAddress?.city, action: 'address' as const },
+      { key: 'country', label: 'country', value: primaryAddress?.country, action: 'address' as const },
     ],
-    [employee],
+    [currentContract, employee, primaryAddress],
   )
 
   const completeness = completenessScore(tracked.map((item) => item.value))
@@ -242,11 +310,59 @@ export default function EmployeeProfilePage() {
   const tabs: Array<{ id: TabId; label: string }> = [
     { id: 'overview', label: 'Overview' },
     { id: 'employment', label: 'Employment' },
+    ...(canReadBank ? [{ id: 'bank' as const, label: 'Bank' }] : []),
+    ...(canReadObligations ? [{ id: 'obligations' as const, label: 'Obligations' }] : []),
     { id: 'contacts', label: 'Emergency contacts' },
     { id: 'documents', label: 'Documents' },
   ]
 
   const openEdit = () => setEditing(true)
+  const openNewContract = () => {
+    setEditingContract(null)
+    setContractOpen(true)
+  }
+  const openContract = (contract: EmployeeContract | null) => {
+    setEditingContract(contract)
+    setContractOpen(true)
+  }
+  const openAddress = (address: EmployeeAddress | null) => {
+    setEditingAddress(address)
+    setAddressOpen(true)
+  }
+  const openMissing = (action: 'profile' | 'contract' | 'address') => {
+    if (action === 'contract') openContract(currentContract)
+    else if (action === 'address') openAddress(primaryAddress)
+    else openEdit()
+  }
+
+  const contractFields: ProfileFieldItem[] = currentContract
+    ? [
+        { key: 'employmentType', label: 'Employment type', value: currentContract.employmentType, icon: <Briefcase size={14} />, addLabel: 'employment type' },
+        { key: 'contractType', label: 'Contract type', value: currentContract.contractType, icon: <IdCard size={14} />, addLabel: 'contract type' },
+        { key: 'start', label: 'Contract start', value: formatDate(currentContract.startDate), icon: <CalendarDays size={14} />, addLabel: 'start date' },
+        { key: 'end', label: 'Contract end', value: currentContract.endDate ? formatDate(currentContract.endDate) : null, icon: <CalendarDays size={14} />, addLabel: 'end date' },
+        { key: 'probation', label: 'Probation end', value: currentContract.probationEndDate ? formatDate(currentContract.probationEndDate) : null, icon: <CalendarDays size={14} />, addLabel: 'probation end' },
+        { key: 'arrangement', label: 'Work arrangement', value: labelize(currentContract.workArrangement), icon: <MapPin size={14} />, addLabel: 'work arrangement' },
+        { key: 'hours', label: 'Weekly hours', value: currentContract.weeklyHours != null ? String(currentContract.weeklyHours) : null, icon: <Clock size={14} />, addLabel: 'weekly hours' },
+        { key: 'status', label: 'Status', value: labelize(currentContract.status), icon: <Shield size={14} />, addLabel: 'status' },
+        ...(currentContract.terminationDate || currentContract.terminationReason
+          ? [
+              { key: 'terminationDate', label: 'Termination date', value: currentContract.terminationDate ? formatDate(currentContract.terminationDate) : null, icon: <CalendarDays size={14} />, addLabel: 'termination date' },
+              { key: 'terminationReason', label: 'Termination reason', value: currentContract.terminationReason, icon: <IdCard size={14} />, addLabel: 'termination reason' },
+            ]
+          : []),
+      ]
+    : []
+
+  const addressFields: ProfileFieldItem[] = primaryAddress
+    ? [
+        { key: 'line1', label: 'Address', value: [primaryAddress.line1, primaryAddress.line2].filter(Boolean).join(', '), icon: <Home size={14} />, addLabel: 'address' },
+        { key: 'city', label: 'City', value: primaryAddress.city, icon: <MapPin size={14} />, addLabel: 'city' },
+        { key: 'region', label: 'Region', value: primaryAddress.region, icon: <MapPin size={14} />, addLabel: 'region' },
+        { key: 'postal', label: 'Postal code', value: primaryAddress.postalCode, icon: <IdCard size={14} />, addLabel: 'postal code' },
+        { key: 'country', label: 'Country', value: primaryAddress.country, icon: <MapPin size={14} />, addLabel: 'country' },
+      ]
+    : []
   const active = employee?.status === 'ACTIVE'
 
   return (
@@ -277,9 +393,13 @@ export default function EmployeeProfilePage() {
             <section className={classes.hero} aria-label="Employee summary">
               <div className={classes.heroTop}>
                 <div className={classes.identity}>
-                  <div className={classes.avatar} aria-hidden>
-                    {initials(employee.firstName, employee.lastName)}
-                  </div>
+                  <UserAvatar
+                    id={employee.id}
+                    firstName={employee.firstName}
+                    lastName={employee.lastName}
+                    email={employee.workEmail}
+                    size={72}
+                  />
                   <div className={classes.identityBody}>
                     <div className={classes.titleRow}>
                       <h1 className={classes.title}>{fullName(employee.firstName, employee.lastName)}</h1>
@@ -385,32 +505,133 @@ export default function EmployeeProfilePage() {
                         ))}
                       </div>
                     </ProfileSectionCard>
+
+                    <ProfileSectionCard
+                      title="Address"
+                      canWrite={canWrite}
+                      onEdit={() => openAddress(primaryAddress)}
+                    >
+                      {primaryAddress ? (
+                        <div className={classes.fields}>
+                          {addressFields.map((item) => (
+                            <ProfileField
+                              key={item.key}
+                              item={item}
+                              canWrite={canWrite}
+                              onAdd={() => openAddress(primaryAddress)}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <ProfileEmptyPanel
+                          title="No address yet"
+                          description="Add a home address for this employee."
+                          icon={<Home size={18} />}
+                        />
+                      )}
+                    </ProfileSectionCard>
                   </div>
                 ) : null}
 
                 {tab === 'employment' ? (
-                  history.length === 0 ? (
-                    <ProfileEmptyPanel
-                      title="Nothing here yet"
-                      description="Add details to complete this section."
-                      icon={<Briefcase size={18} />}
-                    />
-                  ) : (
+                  <div className={classes.stack}>
+                    <ProfileSectionCard
+                      title="Current contract"
+                      canWrite={canWrite}
+                      onEdit={() => (currentContract ? openContract(currentContract) : openNewContract())}
+                    >
+                      {currentContract ? (
+                        <div className={classes.fields}>
+                          {contractFields.map((item) => (
+                            <ProfileField
+                              key={item.key}
+                              item={item}
+                              canWrite={canWrite}
+                              onAdd={() => openContract(currentContract)}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <ProfileEmptyPanel
+                          title="No current contract"
+                          description="Add an employment contract. The original hire date stays on the profile."
+                          icon={<Briefcase size={18} />}
+                        />
+                      )}
+                      {canWrite ? (
+                        <Button
+                          className={classes.sectionAction}
+                          variant="light"
+                          size="compact-sm"
+                          leftSection={<Plus size={14} />}
+                          onClick={openNewContract}
+                        >
+                          New contract
+                        </Button>
+                      ) : null}
+                    </ProfileSectionCard>
+
                     <section className={classes.card}>
-                      <ul className={classes.list}>
-                        {history.map((item) => (
-                          <li key={item.id} className={classes.listItem}>
-                            <p className={classes.listTitle}>{item.title}</p>
-                            <p className={classes.listMeta}>
-                              {item.departmentName ?? '—'} · {formatDate(item.startedOn)} –{' '}
-                              {formatDate(item.endedOn)}
-                            </p>
-                            {item.notes ? <p className={classes.listNotes}>{item.notes}</p> : null}
-                          </li>
-                        ))}
-                      </ul>
+                      <div className={classes.cardHead}>
+                        <h2 className={classes.cardTitle}>Contract history</h2>
+                      </div>
+                      {pastContracts.length === 0 ? (
+                        <p className={classes.listMeta}>Previous contracts appear here after a new current contract is saved.</p>
+                      ) : (
+                        <ul className={classes.list}>
+                          {pastContracts.map((item) => (
+                            <li key={item.id} className={classes.listItem}>
+                              <div className={classes.historyRow}>
+                                <div>
+                                  <p className={classes.listTitle}>
+                                    {item.employmentType} · {item.contractType}
+                                  </p>
+                                  <p className={classes.listMeta}>
+                                    {formatDate(item.startDate)} – {formatDate(item.endDate)} · {labelize(item.workArrangement)}
+                                  </p>
+                                  {item.terminationReason ? (
+                                    <p className={classes.listNotes}>{item.terminationReason}</p>
+                                  ) : null}
+                                </div>
+                                {canWrite ? (
+                                  <Button variant="subtle" size="compact-sm" onClick={() => openContract(item)}>
+                                    Edit
+                                  </Button>
+                                ) : null}
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </section>
-                  )
+
+                    {history.length > 0 ? (
+                      <section className={classes.card}>
+                        <div className={classes.cardHead}>
+                          <h2 className={classes.cardTitle}>Role history</h2>
+                        </div>
+                        <ul className={classes.list}>
+                          {history.map((item) => (
+                            <li key={item.id} className={classes.listItem}>
+                              <p className={classes.listTitle}>{item.title}</p>
+                              <p className={classes.listMeta}>
+                                {item.departmentName ?? '—'} · {formatDate(item.startedOn)} – {formatDate(item.endedOn)}
+                              </p>
+                              {item.notes ? <p className={classes.listNotes}>{item.notes}</p> : null}
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {tab === 'bank' && canReadBank ? (
+                  <BankAccountsSection employeeId={employee.id} canWrite={canWriteBank} />
+                ) : null}
+
+                {tab === 'obligations' && canReadObligations ? (
+                  <ObligationsSection employeeId={employee.id} canWrite={canWriteObligations} />
                 ) : null}
 
                 {tab === 'contacts' ? (
@@ -479,7 +700,7 @@ export default function EmployeeProfilePage() {
                     <ul className={classes.missingList}>
                       {missing.slice(0, 6).map((item) => (
                         <li key={item.key}>
-                          <button type="button" className={classes.missingItem} onClick={openEdit}>
+                          <button type="button" className={classes.missingItem} onClick={() => openMissing(item.action)}>
                             <Plus size={14} aria-hidden />
                             Add {item.label}
                           </button>
@@ -544,6 +765,50 @@ export default function EmployeeProfilePage() {
                       jobTitle: values.jobTitle || null,
                     })
                     setEditing(false)
+                  }}
+                />
+              ) : null}
+            </AppDrawer>
+
+            <AppDrawer
+              opened={contractOpen}
+              onClose={() => setContractOpen(false)}
+              title={editingContract ? 'Edit contract' : 'New contract'}
+              size={640}
+            >
+              {contractOpen ? (
+                <ContractForm
+                  contract={editingContract ?? undefined}
+                  submitLabel={editingContract ? 'Save contract' : 'Create contract'}
+                  onCancel={() => setContractOpen(false)}
+                  onSubmit={async (values) => {
+                    await saveContract.mutateAsync({
+                      contractId: editingContract?.id,
+                      payload: contractPayload(values),
+                    })
+                    setContractOpen(false)
+                  }}
+                />
+              ) : null}
+            </AppDrawer>
+
+            <AppDrawer
+              opened={addressOpen}
+              onClose={() => setAddressOpen(false)}
+              title={editingAddress ? 'Edit address' : 'Add address'}
+              size={640}
+            >
+              {addressOpen ? (
+                <AddressForm
+                  address={editingAddress ?? undefined}
+                  submitLabel={editingAddress ? 'Save address' : 'Add address'}
+                  onCancel={() => setAddressOpen(false)}
+                  onSubmit={async (values) => {
+                    await saveAddress.mutateAsync({
+                      addressId: editingAddress?.id,
+                      payload: addressPayload(values),
+                    })
+                    setAddressOpen(false)
                   }}
                 />
               ) : null}

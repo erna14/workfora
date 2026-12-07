@@ -94,7 +94,7 @@ export function AssetHistoryPanel({ asset, history, isLoading, isError, onRetry 
       <section className={classes.currentCard} aria-label="Current assignment">
         {current ? (
           <>
-            <UserAvatar {...splitName(current.fullName)} size={40} />
+            <UserAvatar id={current.employeeId} {...splitName(current.fullName)} size={40} />
             <div className={classes.currentBody}>
               <p className={classes.currentText}>
                 Currently assigned to{' '}

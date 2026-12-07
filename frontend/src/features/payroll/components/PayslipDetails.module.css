@@ -1,0 +1,91 @@
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.figure {
+  border: 1px solid var(--workfora-border);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+  background: color-mix(in srgb, var(--mantine-color-gray-6) 8%, transparent);
+}
+
+.figureLabel {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.figureValue {
+  margin: 0.3rem 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.net {
+  grid-column: 1 / -1;
+  background: color-mix(in srgb, var(--mantine-color-blue-6) 12%, transparent);
+}
+
+.net .figureValue {
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+
+.lines {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lines th,
+.lines td {
+  text-align: left;
+  padding: 0.55rem 0.2rem;
+  border-bottom: 1px solid var(--workfora-border);
+  font-size: 0.85rem;
+}
+
+.lines th {
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mantine-color-dimmed);
+  font-weight: 700;
+}
+
+.amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.meta {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.meta div {
+  min-width: 0;
+}
+
+.meta dt {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.meta dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--mantine-color-dimmed);
+}

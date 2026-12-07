@@ -27,28 +27,13 @@
 
 .identity {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 1rem;
   min-width: 0;
 }
 
-.avatar {
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #fff;
-  background: linear-gradient(145deg, var(--mantine-color-blue-6), var(--mantine-color-blue-8));
-}
-
 .identityBody {
   min-width: 0;
-  padding-top: 0.1rem;
 }
 
 .titleRow {
@@ -443,6 +428,24 @@
   margin-top: 0.85rem;
   padding-top: 0.85rem;
   border-top: 1px solid color-mix(in srgb, var(--workfora-border) 70%, transparent);
+}
+
+.sectionAction {
+  margin-top: 0.9rem;
+}
+
+.accountActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.historyRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .listTitle {

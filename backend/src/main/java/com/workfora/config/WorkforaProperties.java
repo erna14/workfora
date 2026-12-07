@@ -11,6 +11,7 @@ public class WorkforaProperties {
     private final Storage storage = new Storage();
     private final Registration registration = new Registration();
     private final Mail mail = new Mail();
+    private final BankAccounts bankAccounts = new BankAccounts();
 
     public Jwt getJwt() {
         return jwt;
@@ -30,6 +31,10 @@ public class WorkforaProperties {
 
     public Mail getMail() {
         return mail;
+    }
+
+    public BankAccounts getBankAccounts() {
+        return bankAccounts;
     }
 
     public static class Jwt {
@@ -113,6 +118,18 @@ public class WorkforaProperties {
 
         public void setExposeVerificationToken(boolean exposeVerificationToken) {
             this.exposeVerificationToken = exposeVerificationToken;
+        }
+    }
+
+    public static class BankAccounts {
+        private String encryptionKey = "";
+
+        public String getEncryptionKey() {
+            return encryptionKey;
+        }
+
+        public void setEncryptionKey(String encryptionKey) {
+            this.encryptionKey = encryptionKey;
         }
     }
 

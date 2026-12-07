@@ -21,6 +21,7 @@ import java.time.MonthDay;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,7 +54,7 @@ public class DashboardService {
 
     @Transactional(readOnly = true)
     public DashboardSummaryResponse summary() {
-        var orgId = SecurityUtils.requireOrganizationId();
+        UUID orgId = SecurityUtils.requireOrganizationId();
         LocalDate today = LocalDate.now();
         LocalDate hireCutoff = today.minusDays(30);
 
@@ -69,26 +70,30 @@ public class DashboardService {
                 .toList();
 
         AttendanceToday attendanceToday = new AttendanceToday(
-                attendanceRecordRepository.countByWorkDateAndStatus(today, "PRESENT"),
-                attendanceRecordRepository.countByWorkDateAndStatus(today, "LATE"),
-                attendanceRecordRepository.countByWorkDateAndStatus(today, "ABSENT")
+                attendanceRecordRepository.countByOrganizationIdAndWorkDateAndStatus(orgId, today, "PRESENT"),
+                attendanceRecordRepository.countByOrganizationIdAndWorkDateAndStatus(orgId, today, "LATE"),
+                attendanceRecordRepository.countByOrganizationIdAndWorkDateAndStatus(orgId, today, "ABSENT")
         );
 
         List<UpcomingPerson> birthdays = upcomingBirthdays(orgId, today);
         List<Anniversary> anniversaries = upcomingAnniversaries(orgId, today);
 
-        List<ActivityItem> activities = auditLogRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(0, 10))
+        List<ActivityItem> activities = auditLogRepository.findRecentNonFinancialForOrganization(
+                        orgId,
+                        DashboardActivityFilter.EXCLUDED_ENTITY_TYPES,
+                        PageRequest.of(0, 10)
+                )
                 .stream()
                 .map(this::toActivity)
                 .toList();
 
         return new DashboardSummaryResponse(
-                employeeRepository.count(),
+                employeeRepository.countByOrganizationId(orgId),
                 employeeRepository.countByOrganizationIdAndStatus(orgId, EmployeeStatus.ACTIVE),
                 inactive,
                 employeeRepository.countByOrganizationIdAndHireDateGreaterThanEqual(orgId, hireCutoff),
-                leaveRequestRepository.countEmployeesOnLeave(today),
-                leaveRequestRepository.countByStatus("PENDING"),
+                leaveRequestRepository.countEmployeesOnLeaveForOrganization(orgId, today),
+                leaveRequestRepository.countByOrganizationIdAndStatus(orgId, "PENDING"),
                 jobOpeningRepository.countByOrganizationIdAndStatus(orgId, "OPEN"),
                 unread,
                 attendanceToday,
@@ -100,7 +105,7 @@ public class DashboardService {
         );
     }
 
-    private List<UpcomingPerson> upcomingBirthdays(java.util.UUID orgId, LocalDate today) {
+    private List<UpcomingPerson> upcomingBirthdays(UUID orgId, LocalDate today) {
         List<UpcomingPerson> result = new ArrayList<>();
         for (Employee employee : employeeRepository.findWithDateOfBirth(orgId)) {
             LocalDate dob = employee.getDateOfBirth();
@@ -120,7 +125,7 @@ public class DashboardService {
         return result.stream().limit(8).toList();
     }
 
-    private List<Anniversary> upcomingAnniversaries(java.util.UUID orgId, LocalDate today) {
+    private List<Anniversary> upcomingAnniversaries(UUID orgId, LocalDate today) {
         List<Anniversary> result = new ArrayList<>();
         for (Employee employee : employeeRepository.findWithHireDate(orgId)) {
             LocalDate hireDate = employee.getHireDate();

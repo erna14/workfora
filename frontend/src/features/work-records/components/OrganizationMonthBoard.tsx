@@ -33,13 +33,13 @@ import {
   type AttendanceFilterStatus,
   type CellKind,
 } from '../workRecordsClassification'
+import { UserAvatar } from '@/components/shared/UserAvatar'
 import { downloadWorkRecords, type WorkRecordsFileKind } from '../workRecordsExport'
 import { fetchHolidays, type HolidayItem } from '../workRecordsHolidays'
 
 const ORG_WIDE_ROLES = ['SUPER_ADMIN', 'HR_ADMIN', 'HR_OFFICER', 'ORG_ADMIN'] as const
 const HOLIDAY_ADMIN_ROLES = ['SUPER_ADMIN', 'HR_ADMIN', 'ORG_ADMIN'] as const
 const PAGE_SIZE = 8
-const AVATAR_TONES = ['blue', 'teal', 'violet', 'orange', 'cyan', 'grape'] as const
 
 interface LeaveSpan {
   employeeId: string
@@ -64,33 +64,6 @@ const EMPTY_FILTERS: WorkRecordsFilterState = {
   departmentId: 'all',
   teamId: 'all',
   statuses: [],
-}
-
-function initials(firstName: string, lastName: string): string {
-  return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase()
-}
-
-function avatarTone(id: string): (typeof AVATAR_TONES)[number] {
-  let hash = 0
-  for (let index = 0; index < id.length; index += 1) hash = (hash * 31 + id.charCodeAt(index)) >>> 0
-  return AVATAR_TONES[hash % AVATAR_TONES.length]
-}
-
-function avatarClass(tone: (typeof AVATAR_TONES)[number]): string {
-  switch (tone) {
-    case 'teal':
-      return classes.toneTeal
-    case 'violet':
-      return classes.toneViolet
-    case 'orange':
-      return classes.toneOrange
-    case 'cyan':
-      return classes.toneCyan
-    case 'grape':
-      return classes.toneGrape
-    default:
-      return classes.toneBlue
-  }
 }
 
 function cellClass(kind: CellKind): string {
@@ -566,9 +539,12 @@ export function OrganizationMonthBoard() {
                         onClick={() => setDrawer({ type: 'employee', employeeId: employee.id })}
                       >
                         <span className={classes.person}>
-                          <span className={`${classes.avatar} ${avatarClass(avatarTone(employee.id))}`} aria-hidden>
-                            {initials(employee.firstName, employee.lastName)}
-                          </span>
+                          <UserAvatar
+                            id={employee.id}
+                            firstName={employee.firstName}
+                            lastName={employee.lastName}
+                            size={30}
+                          />
                           <span className={classes.personName}>
                             {employee.firstName} {employee.lastName}
                           </span>

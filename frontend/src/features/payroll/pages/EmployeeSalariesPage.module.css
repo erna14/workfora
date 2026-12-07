@@ -1,0 +1,83 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.banner {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--mantine-color-blue-6) 28%, var(--workfora-border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--mantine-color-blue-6) 12%, transparent);
+  color: var(--mantine-color-text);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.missingCard {
+  border: 1px solid var(--workfora-border);
+  border-radius: 14px;
+  background: var(--workfora-surface);
+  padding: 1.05rem 1.15rem 1.15rem;
+}
+
+.missingEyebrow {
+  margin: 0 0 0.85rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mantine-color-dimmed);
+}
+
+.missingHint {
+  margin: -0.35rem 0 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--mantine-color-dimmed);
+}
+
+.missingList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.missingItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--workfora-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--mantine-color-gray-6) 8%, transparent);
+}
+
+.missingBody {
+  min-width: 0;
+}
+
+.missingName {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.missingMeta {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  color: var(--mantine-color-dimmed);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--mantine-color-dimmed);
+}

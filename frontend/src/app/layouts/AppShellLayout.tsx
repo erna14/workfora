@@ -55,7 +55,12 @@ export function AppShellLayout() {
               <Menu.Target>
                 <UnstyledButton>
                   <Group gap="sm">
-                    <UserAvatar firstName={user?.firstName} lastName={user?.lastName} email={user?.email} />
+                    <UserAvatar
+                      id={user?.id}
+                      firstName={user?.firstName}
+                      lastName={user?.lastName}
+                      email={user?.email}
+                    />
                     <Box visibleFrom="sm">
                       <Text size="sm" fw={500} lh={1.2}>
                         {displayName}

@@ -18,6 +18,8 @@ spring:
         dialect: org.hibernate.dialect.H2Dialect
 
 workfora:
+  bank-accounts:
+    encryption-key: bG9jYWwtZGV2LWJhbmstYWNjb3VudC1rZXkhITMyYiE=
   jwt:
     secret: local-dev-only-secret-key-please-change-in-production-32+
   registration:

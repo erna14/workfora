@@ -39,6 +39,12 @@ public class PayrollController {
         return ApiResponse.of(payrollService.addComponent(id, request));
     }
 
+    @GetMapping("/employee-salaries")
+    @PreAuthorize("hasAuthority('payroll:read')")
+    public PageResponse<EmployeeSalaryResponse> salaries(@PageableDefault(size = 20) Pageable pageable) {
+        return PageResponse.from(payrollService.listSalaries(pageable));
+    }
+
     @PostMapping("/employee-salaries")
     @PreAuthorize("hasAuthority('payroll:write')")
     public ApiResponse<EmployeeSalaryResponse> assign(@Valid @RequestBody EmployeeSalaryRequest request) {

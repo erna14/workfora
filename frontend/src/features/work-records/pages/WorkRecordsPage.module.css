@@ -293,18 +293,6 @@
 
 .dotHoliday{ background: var(--mantine-color-gray-5); }
 
-.toneBlue{ background: var(--mantine-color-blue-filled); }
-
-.toneTeal{ background: var(--mantine-color-teal-filled); }
-
-.toneViolet{ background: var(--mantine-color-violet-filled); }
-
-.toneOrange{ background: var(--mantine-color-orange-filled); }
-
-.toneCyan{ background: var(--mantine-color-cyan-filled); }
-
-.toneGrape{ background: var(--mantine-color-grape-filled); }
-
 .statGrid{
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -417,20 +405,6 @@
   align-items: center;
   gap: 0.6rem;
   min-width: 0;
-}
-
-.avatar{
-  width: 1.85rem;
-  height: 1.85rem;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  background: var(--mantine-color-blue-filled);
-  color: white;
 }
 
 .personName{

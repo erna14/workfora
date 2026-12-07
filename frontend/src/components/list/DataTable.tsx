@@ -32,6 +32,10 @@ interface DataTableProps<TData extends object> {
     columns: string[]
     onChange: (sort: string) => void
   }
+  /** When set, the table body scrolls inside this height instead of growing the page. */
+  maxHeight?: number | string
+  /** Replaces the default “N total” footer label. */
+  summary?: string
 }
 
 export function createDataTableHelper<TData extends object>() {
@@ -40,7 +44,7 @@ export function createDataTableHelper<TData extends object>() {
 
 export function DataTable<TData extends object>({
   data, columns, page, pageSize, totalPages, totalElements, onPageChange, onPageSizeChange, emptyTitle = 'No results',
-  emptyDescription = 'Try adjusting search or filters.', getRowId, onRowClick, selection, sorting,
+  emptyDescription = 'Try adjusting search or filters.', getRowId,   onRowClick, selection, sorting, maxHeight, summary,
 }: DataTableProps<TData>) {
   
   const stableData = useMemo(() => data, [data])
@@ -89,8 +93,8 @@ export function DataTable<TData extends object>({
 
   return (
     <Paper withBorder style={{ overflow: 'hidden' }}>
-      <Table.ScrollContainer minWidth={720}>
-        <Table>
+      <Table.ScrollContainer minWidth={720} maxHeight={maxHeight}>
+        <Table stickyHeader={Boolean(maxHeight)}>
           <Table.Thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <Table.Tr key={headerGroup.id}>
@@ -190,7 +194,7 @@ export function DataTable<TData extends object>({
 
       <Group justify="space-between" px="md" py="sm" style={{ borderTop: '1px solid var(--workfora-border)' }}>
         <Text size="sm" c="dimmed">
-          {totalElements.toLocaleString()} total
+          {summary ?? `${totalElements.toLocaleString()} total`}
         </Text>
         <Group gap="md">
           {onPageSizeChange ? (
