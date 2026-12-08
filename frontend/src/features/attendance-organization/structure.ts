@@ -1,5 +1,6 @@
 import type { AttendanceRecord } from '@/features/attendance/types'
 import classes from './pages/OrganizationAttendancePage.module.css'
+import type { RecordTab } from './types'
 
 export function parseWorkDate(value: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value)
@@ -153,4 +154,43 @@ export function workedLabel(record: AttendanceRecord): string {
     return 'In progress'
   }
   return hoursLabel(record.netWorkSeconds)
+}
+
+export function formatShortRange(range: [string, string]): string {
+  const format = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
+  const start = new Date(`${range[0]}T00:00:00`)
+  const end = new Date(`${range[1]}T00:00:00`)
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return ''
+  return `${format.format(start)} – ${format.format(end)}`
+}
+
+export function matchesTab(record: AttendanceRecord, tab: RecordTab): boolean {
+  if (tab === 'all') return true
+  if (tab === 'MISSING') return record.missingCheckout
+  return record.sessionState === tab
+}
+
+export function downloadCsv(rows: AttendanceRecord[], departmentByEmployee: Map<string, string>) {
+  const header = ['Employee', 'Department', 'Date', 'Check-in', 'Check-out', 'Break', 'Worked', 'Status']
+  const lines = rows.map((row) =>
+    [
+      row.employeeName ?? '',
+      departmentByEmployee.get(row.employeeId) ?? '',
+      row.workDate,
+      clock(row.checkInAt),
+      clock(row.checkOutAt),
+      hoursLabel(row.totalBreakSeconds),
+      workedLabel(row),
+      [statusText(row), ...flags(row).map((flag) => flag.label)].join(' '),
+    ]
+      .map((value) => (/[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value))
+      .join(','),
+  )
+  const blob = new Blob([[header.join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'organization-attendance.csv'
+  link.click()
+  URL.revokeObjectURL(url)
 }
